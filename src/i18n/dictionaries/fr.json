@@ -145,5 +145,99 @@
     "faqLabel": "Questions fréquentes",
     "version": "Version",
     "backToSoftware": "Tous les logiciels"
+  },
+  "webDevelopment": {
+    "eyebrow": "Développement web",
+    "title": "Nous construisons votre présence numérique",
+    "subtitle": "Un site rapide qui s'ouvre en moins de deux secondes, s'affiche correctement sur mobile avant le bureau, et conçu pour être lu par les moteurs de recherche, pas seulement pour être joli.",
+    "examplesLabel": "Exemples de ce que nous construisons",
+    "types": {
+      "corporate": "Site vitrine",
+      "ecommerce": "Boutique en ligne",
+      "portfolio": "Portfolio",
+      "dashboard": "Tableau de bord",
+      "saas": "Plateforme SaaS"
+    },
+    "packagesLabel": "Formules",
+    "packagesTitle": "Choisissez la formule la plus proche de votre projet",
+    "packagesBody": "Chaque formule est ajustable selon le périmètre réel de votre projet.",
+    "startingFrom": "À partir de",
+    "contactForPrice": "Contacter pour le prix",
+    "tiers": {
+      "starter": "Essentielle",
+      "professional": "Professionnelle",
+      "business": "Entreprise",
+      "custom": "Sur mesure"
+    },
+    "getQuote": "Demander un devis",
+    "startProject": "Démarrer votre projet"
+  },
+  "request": {
+    "eyebrow": "Demande de projet",
+    "title": "Démarrons votre projet",
+    "subtitle": "Donnez-nous les détails, nous revenons vers vous rapidement avec un plan clair.",
+    "stepOf": "Étape {current} sur {total}",
+    "steps": {
+      "contact": "Coordonnées",
+      "project": "Détails du projet",
+      "attachment": "Fichiers et révision"
+    },
+    "fields": {
+      "fullName": "Nom complet",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "service": "Service souhaité",
+      "projectType": "Type de projet",
+      "budget": "Budget estimé",
+      "deadline": "Échéance souhaitée",
+      "description": "Description du projet",
+      "file": "Joindre un fichier (facultatif)"
+    },
+    "placeholders": {
+      "fullName": "Votre nom complet",
+      "email": "exemple@email.com",
+      "phone": "+222 32 40 20 12",
+      "description": "Parlez-nous de votre projet, de ses objectifs et de tout détail important…"
+    },
+    "selectService": "Choisir un service",
+    "selectProjectType": "Choisir un type de projet",
+    "selectBudget": "Choisir une tranche de budget",
+    "selectDeadline": "Choisir une échéance",
+    "budgetRanges": {
+      "under-50k": "Moins de 50 000 MRU",
+      "50k-150k": "50 000 – 150 000 MRU",
+      "150k-300k": "150 000 – 300 000 MRU",
+      "over-300k": "Plus de 300 000 MRU",
+      "not-sure": "Pas encore défini"
+    },
+    "deadlineOptions": {
+      "asap": "Dès que possible",
+      "within-month": "Dans le mois",
+      "one-to-three-months": "D'un à trois mois",
+      "flexible": "Flexible, pas d'échéance fixe"
+    },
+    "fileHint": "PDF, image ou document Word — 10 Mo maximum",
+    "removeFile": "Retirer le fichier",
+    "optional": "facultatif",
+    "next": "Suivant",
+    "back": "Précédent",
+    "submit": "Envoyer la demande",
+    "submitting": "Envoi en cours…",
+    "reviewTitle": "Vérifiez votre demande",
+    "errors": {
+      "required": "Ce champ est requis",
+      "invalidEmail": "Saisissez un e-mail valide",
+      "invalidPhone": "Saisissez un numéro de téléphone valide",
+      "tooShort": "Le texte est trop court",
+      "fileTooLarge": "Le fichier dépasse 10 Mo",
+      "fileType": "Type de fichier non pris en charge",
+      "generic": "Impossible d'envoyer la demande. Réessayez ou contactez-nous sur WhatsApp."
+    },
+    "success": {
+      "title": "Votre demande est prête à être envoyée",
+      "body": "Nous avons vérifié les détails, tout est correct. Pour finaliser, envoyez-la nous sur WhatsApp — si vous avez joint un fichier, joignez-le aussi là-bas, car WhatsApp ne peut pas recevoir de fichiers directement depuis le site.",
+      "whatsappCta": "Envoyer la demande sur WhatsApp",
+      "newRequest": "Faire une nouvelle demande"
+    }
   }
 }

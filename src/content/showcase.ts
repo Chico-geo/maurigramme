@@ -59,13 +59,3 @@ export const testimonialsEmptyState = {
   title: "آراء العملاء",
   body: "نفضّل ألا ننشر شهادات قبل أن تكون حقيقية وموثّقة بموافقة أصحابها. هذا القسم سيُملأ بآراء عملاء فعليين فور اكتمال أولى المشاريع.",
 } as const;
-
-/**
- * The web development showcase mock browser. These are illustrative page
- * *types* we build, not claims about delivered sites.
- */
-export const webShowcase = [
-  { label: "موقع تعريفي", url: "company.mr" },
-  { label: "متجر إلكتروني", url: "store.mr" },
-  { label: "لوحة تحكم", url: "app.mr" },
-] as const;

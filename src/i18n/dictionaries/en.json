@@ -145,5 +145,99 @@
     "faqLabel": "FAQ",
     "version": "Version",
     "backToSoftware": "All software"
+  },
+  "webDevelopment": {
+    "eyebrow": "Web development",
+    "title": "We build your digital presence",
+    "subtitle": "A fast site that opens in under two seconds, displays correctly on mobile before desktop, and is built to be read by search engines, not just to look good.",
+    "examplesLabel": "Examples of what we build",
+    "types": {
+      "corporate": "Corporate site",
+      "ecommerce": "E-commerce",
+      "portfolio": "Portfolio",
+      "dashboard": "Dashboard",
+      "saas": "SaaS platform"
+    },
+    "packagesLabel": "Packages",
+    "packagesTitle": "Pick the package closest to your project",
+    "packagesBody": "Every package is adjustable to your project's actual scope.",
+    "startingFrom": "Starting from",
+    "contactForPrice": "Contact for pricing",
+    "tiers": {
+      "starter": "Starter",
+      "professional": "Professional",
+      "business": "Business",
+      "custom": "Custom"
+    },
+    "getQuote": "Get a quote",
+    "startProject": "Start your project"
+  },
+  "request": {
+    "eyebrow": "Project request",
+    "title": "Let's start your project",
+    "subtitle": "Give us the details, and we'll get back to you with a clear plan shortly.",
+    "stepOf": "Step {current} of {total}",
+    "steps": {
+      "contact": "Contact information",
+      "project": "Project details",
+      "attachment": "Files and review"
+    },
+    "fields": {
+      "fullName": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "service": "Service needed",
+      "projectType": "Project type",
+      "budget": "Estimated budget",
+      "deadline": "Desired deadline",
+      "description": "Project description",
+      "file": "Attach a file (optional)"
+    },
+    "placeholders": {
+      "fullName": "Your full name",
+      "email": "example@email.com",
+      "phone": "+222 32 40 20 12",
+      "description": "Tell us about your project, its goals, and any details you think are important…"
+    },
+    "selectService": "Choose a service",
+    "selectProjectType": "Choose a project type",
+    "selectBudget": "Choose a budget range",
+    "selectDeadline": "Choose a deadline",
+    "budgetRanges": {
+      "under-50k": "Under 50,000 MRU",
+      "50k-150k": "50,000 – 150,000 MRU",
+      "150k-300k": "150,000 – 300,000 MRU",
+      "over-300k": "Over 300,000 MRU",
+      "not-sure": "Not sure yet"
+    },
+    "deadlineOptions": {
+      "asap": "As soon as possible",
+      "within-month": "Within a month",
+      "one-to-three-months": "One to three months",
+      "flexible": "Flexible, no fixed date"
+    },
+    "fileHint": "PDF, image, or Word document — 10 MB maximum",
+    "removeFile": "Remove file",
+    "optional": "optional",
+    "next": "Next",
+    "back": "Back",
+    "submit": "Send request",
+    "submitting": "Sending…",
+    "reviewTitle": "Review your request",
+    "errors": {
+      "required": "This field is required",
+      "invalidEmail": "Enter a valid email address",
+      "invalidPhone": "Enter a valid phone number",
+      "tooShort": "This is too short",
+      "fileTooLarge": "The file exceeds 10 MB",
+      "fileType": "This file type isn't supported",
+      "generic": "Couldn't send the request. Try again or contact us on WhatsApp."
+    },
+    "success": {
+      "title": "Your request is ready to send",
+      "body": "We've checked the details and everything looks good. To finish, send it to us on WhatsApp — if you attached a file, attach it there too, since WhatsApp can't receive files directly from the site.",
+      "whatsappCta": "Send request on WhatsApp",
+      "newRequest": "Submit another request"
+    }
   }
 }

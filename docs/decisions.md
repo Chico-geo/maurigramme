@@ -491,3 +491,36 @@ would be exactly the dead-end button the brief prohibits.
 **Why:** every field a future admin (Phase 09) will need already exists on
 the type, so the marketplace activates the moment real, licensed products are
 entered — no component or route change required.
+
+---
+
+## ADR-026 — `/request` validates for real; WhatsApp is the only delivery channel today
+
+**Date:** 2026-08-13 · **Status:** accepted · **Confirmed by client** · **Extends:** ADR-023
+
+Phase 07/12 (web development + the project request form) needs client **and**
+server validation, real file-type/size/magic-byte checks, and a success state
+— but Phase 08 (database) and no email provider exist yet, so there is
+nowhere durable to send a validated submission.
+
+**Decision:** the request form runs full validation both places — Zod on the
+client for instant per-step feedback, the same schema again in a Server
+Action as the actual security boundary (CLAUDE.md §10: client validation is a
+UX affordance, never the control). A client-declared file MIME type is never
+trusted; the server sniffs the first bytes against a known signature table.
+On success, the validated data (never the raw, unvalidated input) is folded
+into one prefilled WhatsApp message — the only real "submit" mechanism that
+exists today. The uploaded file cannot travel through a `wa.me` link, so the
+success screen tells the requester to attach it there themselves.
+
+**Also decided:** web development package pricing follows ADR-023's pattern
+exactly — `startingPrice` is optional per tier; unset today, it shows a quote
+CTA instead of "يبدأ من" against an invented number. Budget/deadline bands on
+the request form are the *requester's own self-reported range*, not a claim
+about MAURIGRAMME's rates, so concrete figures there are not a ADR-009/023
+violation.
+
+**Cost:** no admin (Phase 09) has a record of requests until this Server
+Action is extended to also persist to the database — until then, a request
+that never reaches WhatsApp (network failure, user closes the tab) leaves no
+trace. Acceptable for now; revisit when Phase 08 lands.

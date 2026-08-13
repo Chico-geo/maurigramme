@@ -141,10 +141,30 @@ state and `/software/[slug]` generates zero static pages.
 overflow at 1440/390 in both directions, a nonexistent product 404s
 correctly, `dir`/`lang` switch correctly per locale.
 
-## Phase 07 — Web development — **M**
+## ✅ Phase 07 — Web development *(complete)* — **M**
 
-`/web-development` with the interactive browser mockup, capability
-presentation, and the project-start funnel.
+`/web-development`: hero, a genuinely interactive browser mockup (5 real
+example types — corporate, e-commerce, portfolio, dashboard, SaaS — switch
+on click, not just a static label list), 4 package tiers (Starter /
+Professional / Business / Custom). No final price exists; each tier's
+`startingPrice` is optional and shows "يبدأ من" once set, a quote CTA until
+then — see ADR-026 (extends ADR-023).
+
+Also delivered early, bundled into this phase per the client's own spec:
+**`/request`** (Phase 12's form) — full client + server Zod validation, real
+file validation (extension, size, and a magic-byte sniff of the header, never
+trusting the client-declared MIME type), a 3-step progressive-disclosure flow
+(contact → project details → attachment & review), and a designed success
+state. With no database or email service yet, the validated submission is
+handed off as one prefilled WhatsApp message — see ADR-026 for the full
+reasoning and its cost (no admin-visible record until Phase 08/09 land).
+
+**Verified:** `npm run check` green (46 static pages), zero console errors,
+zero horizontal overflow at 1440/390 in both directions, the step-gate
+correctly blocks advancement on empty/invalid fields and shows localized
+errors, the review step accurately recaps every prior answer, and the
+generated WhatsApp message was confirmed end-to-end to contain every
+submitted field with resolved (not raw-key) labels.
 
 ## Phase 08 — Backend & data — **L**
 
@@ -171,10 +191,11 @@ marketplace but not exposed.
 
 ## Phase 12 — WhatsApp & request flow — **M**
 
-`/request` form: name, email, phone, service, project type, budget, deadline,
-description, attachment. Server-side schema validation, upload validation
-(MIME, magic bytes, size), success state, WhatsApp fallback with contextual
-prefilled messages to `+222 32402012`.
+**`/request` itself shipped early in Phase 07** — see ADR-026. What remains
+here: persisting each validated submission as a `ProjectRequest` row once
+Phase 08's database exists, so a request survives even if the requester never
+completes the WhatsApp handoff, and surfacing that record in the Phase 09
+admin.
 
 ## Phase 13 — Payment architecture — **M**
 
