@@ -1,9 +1,12 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+import { auth } from "@/auth";
 import { defaultLocale, isLocale, locales } from "@/i18n/config";
 
 /**
- * Locale routing. Renamed from `middleware` in Next.js 16 — the runtime is
- * always `nodejs` here and cannot be configured.
+ * Locale routing, and the deny-by-default gate for `/admin` (CLAUDE.md §10:
+ * admin routes are rejected at the server boundary, never just hidden in
+ * the UI). Renamed from `middleware` in Next.js 16 — the runtime is always
+ * `nodejs` here and cannot be configured.
  *
  * Every public path is locale-prefixed (`/ar/...`, `/fr/...`, `/en/...`).
  * A request without a prefix is redirected to the visitor's best match.
@@ -33,20 +36,31 @@ function preferredLocale(header: string | null) {
   return defaultLocale;
 }
 
-export function proxy(request: NextRequest) {
+export const proxy = auth((request) => {
   const { pathname } = request.nextUrl;
 
   const hasLocale = locales.some(
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
   );
-  if (hasLocale) return NextResponse.next();
 
-  const locale = preferredLocale(request.headers.get("accept-language"));
-  const url = request.nextUrl.clone();
-  url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
+  if (!hasLocale) {
+    const locale = preferredLocale(request.headers.get("accept-language"));
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
+    return NextResponse.redirect(url);
+  }
 
-  return NextResponse.redirect(url);
-}
+  const isAdminRoute = locales.some((locale) => pathname.startsWith(`/${locale}/admin`));
+  if (isAdminRoute && request.auth?.user.role !== "ADMIN") {
+    const locale = pathname.split("/")[1];
+    const signInUrl = request.nextUrl.clone();
+    signInUrl.pathname = `/${locale}/sign-in`;
+    signInUrl.searchParams.set("callbackUrl", pathname);
+    return NextResponse.redirect(signInUrl);
+  }
+
+  return NextResponse.next();
+});
 
 export const config = {
   // Skip Next internals, API routes, and anything with a file extension.

@@ -1,0 +1,416 @@
+// MAURIGRAMME data layer.
+//
+// Field-shape provider-agnostic (ADR-008 / ADR-027): the *models* avoid
+// provider-exclusive features — no native `String[]` scalar lists
+// (Postgres-only), so list-shaped data (deliverables, features, gallery
+// paths, per-product FAQ) is stored as `Json`. IDs are `cuid()`, which needs
+// no provider-specific generator function.
+//
+// The `provider` literal below cannot itself be env-switched (Prisma 7
+// requires it to be a static string, resolved at `generate` time) — moving
+// to PostgreSQL for production means changing this one line, swapping the
+// driver adapter in `src/lib/prisma.ts`, and running a fresh migration
+// against the real database. See ADR-027.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ---------------------------------------------------------------------------
+// Identity & auth
+// ---------------------------------------------------------------------------
+
+enum Role {
+  ADMIN
+  CUSTOMER
+  // Scaffolded, not exposed yet (docs/architecture.md "Data layer"): the
+  // future services marketplace assigns this to independent providers.
+  // Nothing else in the schema special-cases it today.
+  PROVIDER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  phone        String?
+  image        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  orders       Order[]
+  requests     ProjectRequest[]
+  messages     Message[]
+  notifications Notification[]
+  testimonials Testimonial[]
+  files        File[]
+
+  @@index([role])
+}
+
+// ---------------------------------------------------------------------------
+// Services
+// ---------------------------------------------------------------------------
+
+model ServiceCategory {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  name      String
+  order     Int       @default(0)
+  services  Service[]
+}
+
+model Service {
+  id           String          @id @default(cuid())
+  slug         String          @unique
+  categoryId   String?
+  category     ServiceCategory? @relation(fields: [categoryId], references: [id])
+  icon         String
+  title        String
+  summary      String
+  /** string[] */
+  deliverables Json
+  published    Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  packages     ServicePackage[]
+  portfolio    PortfolioProject[]
+  requests     ProjectRequest[]
+  orderItems   OrderItem[]
+}
+
+enum PackageTier {
+  ESSENTIAL
+  PROFESSIONAL
+  BUSINESS
+  CUSTOM
+}
+
+model ServicePackage {
+  id            String      @id @default(cuid())
+  serviceId     String
+  service       Service     @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  tier          PackageTier
+  /**
+   * No fabricated price (ADR-023/026): absent until the client supplies a
+   * real rate, in which case the UI shows "starting from"; a quote CTA
+   * otherwise.
+   */
+  startingPrice Int?
+  /** string[] */
+  features      Json
+  orderItems    OrderItem[]
+
+  @@unique([serviceId, tier])
+}
+
+// ---------------------------------------------------------------------------
+// Portfolio
+// ---------------------------------------------------------------------------
+
+model PortfolioCategory {
+  id       String             @id @default(cuid())
+  slug     String             @unique
+  name     String
+  order    Int                @default(0)
+  projects PortfolioProject[]
+}
+
+enum GridSpan {
+  WIDE
+  TALL
+  STANDARD
+}
+
+model PortfolioProject {
+  id         String            @id @default(cuid())
+  slug       String            @unique
+  categoryId String
+  category   PortfolioCategory @relation(fields: [categoryId], references: [id])
+  serviceId  String?
+  service    Service?          @relation(fields: [serviceId], references: [id])
+  title      String
+  span       GridSpan          @default(STANDARD)
+  challenge  String?
+  solution   String?
+  process    String?
+  result     String?
+  /** string[] of image paths */
+  gallery    Json?
+  published  Boolean           @default(false)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Software Hub
+// ---------------------------------------------------------------------------
+
+model SoftwareCategory {
+  id       String           @id @default(cuid())
+  slug     String           @unique
+  name     String
+  order    Int              @default(0)
+  products SoftwareProduct[]
+}
+
+enum LicenseType {
+  PERPETUAL
+  SUBSCRIPTION
+}
+
+enum SoftwareDuration {
+  MONTH
+  YEAR
+  LIFETIME
+}
+
+enum Availability {
+  IN_STOCK
+  MADE_TO_ORDER
+  UNAVAILABLE
+}
+
+model SoftwareProduct {
+  id           String           @id @default(cuid())
+  slug         String           @unique
+  categoryId   String
+  category     SoftwareCategory @relation(fields: [categoryId], references: [id])
+  name         String
+  logo         String
+  version      String
+  licenseType  LicenseType
+  duration     SoftwareDuration
+  price        Int
+  availability Availability     @default(UNAVAILABLE)
+  overview     String
+  /** string[] */
+  features     Json
+  /** string[] */
+  requirements Json
+  /** string[] of image paths */
+  screenshots  Json
+  /** { question: string; answer: string }[] */
+  faq          Json
+  published    Boolean          @default(false)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  orderItems   OrderItem[]
+}
+
+// ---------------------------------------------------------------------------
+// Orders & payments
+// ---------------------------------------------------------------------------
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  REVIEW
+  COMPLETED
+  CANCELLED
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  orderNumber String      @unique
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  status      OrderStatus @default(PENDING)
+  currency    String      @default("MRU")
+  notes       String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  items       OrderItem[]
+  payments    Payment[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+enum OrderItemType {
+  SERVICE_PACKAGE
+  SOFTWARE_PRODUCT
+}
+
+model OrderItem {
+  id               String          @id @default(cuid())
+  orderId          String
+  order            Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type             OrderItemType
+  serviceId        String?
+  service          Service?        @relation(fields: [serviceId], references: [id])
+  servicePackageId String?
+  servicePackage   ServicePackage? @relation(fields: [servicePackageId], references: [id])
+  softwareProductId String?
+  softwareProduct  SoftwareProduct? @relation(fields: [softwareProductId], references: [id])
+  quantity         Int             @default(1)
+  unitPrice        Int
+  subtotal         Int
+
+  @@index([orderId])
+}
+
+enum PaymentProvider {
+  BANK_TRANSFER
+  MANUAL
+  CARD
+  LOCAL
+}
+
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+  REFUNDED
+}
+
+model Payment {
+  id          String          @id @default(cuid())
+  orderId     String
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider    PaymentProvider
+  status      PaymentStatus   @default(PENDING)
+  amount      Int
+  currency    String          @default("MRU")
+  reference   String?
+  confirmedAt DateTime?
+  createdAt   DateTime        @default(now())
+
+  @@index([orderId])
+}
+
+// ---------------------------------------------------------------------------
+// Project requests, files, contact
+// ---------------------------------------------------------------------------
+
+enum RequestStatus {
+  NEW
+  CONTACTED
+  IN_PROGRESS
+  CLOSED
+}
+
+model ProjectRequest {
+  id          String        @id @default(cuid())
+  fullName    String
+  email       String
+  phone       String
+  serviceId   String?
+  service     Service?      @relation(fields: [serviceId], references: [id])
+  projectType String
+  budget      String
+  deadline    String
+  description String
+  fileId      String?       @unique
+  file        File?         @relation(fields: [fileId], references: [id])
+  userId      String?
+  user        User?         @relation(fields: [userId], references: [id])
+  status      RequestStatus @default(NEW)
+  /** Internal admin notes — never shown to the requester. */
+  notes       String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([status])
+}
+
+enum FilePurpose {
+  PROJECT_REQUEST
+  PORTFOLIO
+  PRODUCT
+  AVATAR
+  OTHER
+}
+
+model File {
+  id           String      @id @default(cuid())
+  /** Sanitized, never the raw client-supplied name (CLAUDE.md §10). */
+  fileName     String
+  originalName String
+  mimeType     String
+  size         Int
+  /** Storage-provider key/path — never a credential (see StorageProvider). */
+  path         String
+  purpose      FilePurpose
+  uploadedById String?
+  uploadedBy   User?       @relation(fields: [uploadedById], references: [id])
+  createdAt    DateTime    @default(now())
+
+  projectRequest ProjectRequest?
+}
+
+model Message {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  body      String
+  status    MessageStatus @default(UNREAD)
+  userId    String?
+  user      User?         @relation(fields: [userId], references: [id])
+  createdAt DateTime      @default(now())
+
+  @@index([status])
+}
+
+enum MessageStatus {
+  UNREAD
+  READ
+  REPLIED
+  ARCHIVED
+}
+
+// ---------------------------------------------------------------------------
+// Content
+// ---------------------------------------------------------------------------
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  quote     String
+  author    String
+  role      String
+  avatar    String?
+  /** ADR-009/022: never published until real and consented. */
+  published Boolean  @default(false)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model FAQ {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  order     Int      @default(0)
+  published Boolean  @default(true)
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}

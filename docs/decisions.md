@@ -524,3 +524,159 @@ violation.
 Action is extended to also persist to the database — until then, a request
 that never reaches WhatsApp (network failure, user closes the tab) leaves no
 trace. Acceptable for now; revisit when Phase 08 lands.
+
+**Resolved in Phase 08:** `submitProjectRequest` now also persists a
+`ProjectRequest` row (and a `File` row via the storage abstraction, if an
+attachment was validated) on success. The WhatsApp handoff is unchanged and
+still runs regardless — persistence is additive, wrapped in its own
+`try/catch`, and a database failure never blocks a validated submission from
+reaching WhatsApp.
+
+---
+
+## ADR-027 — Prisma 7 driver adapters; ADR-008's "one schema, two providers" corrected
+
+**Date:** 2026-08-13 · **Status:** accepted · **Supersedes:** part of ADR-008
+
+`npm install prisma` pulled **7.9.1** — released after training data, same
+situation `AGENTS.md` already flags for Next.js. Two things ADR-008 assumed
+turned out to be wrong once the tool was actually installed:
+
+1. **The connection URL no longer lives in `schema.prisma`.** Prisma 7
+   rejects `datasource.url` there outright. The CLI (`migrate`, `generate`,
+   `studio`) reads it from a new root `prisma.config.ts` instead; the
+   *runtime* client no longer accepts a bare `DATABASE_URL` at all — it
+   requires an explicit **driver adapter** instance (`@prisma/adapter-*`)
+   passed to `new PrismaClient({ adapter })`. Confirmed by scaffolding a
+   throwaway `prisma init` and a real query round-trip before touching the
+   project schema, per `AGENTS.md`'s "read the docs before writing code"
+   rule — there is no bundled doc for this, so the scaffold *was* the
+   documentation.
+2. **`datasource.provider` cannot be env-switched.** It must be a literal
+   string, resolved when the client is generated — a generated client's
+   query engine is compiled for exactly one dialect. ADR-008's "one schema,
+   `provider = env(...)`" premise was never actually achievable in Prisma;
+   what *is* achievable, and what this project now does, is one schema whose
+   *models* stay dialect-neutral (ADR-008's real content: no `String[]`,
+   `Json` for list-shaped data, `cuid()` ids), with the provider literal and
+   driver adapter changed together at the point of an actual production
+   deploy.
+
+**Decision:** `datasource.provider = "sqlite"` today (the only database this
+environment can actually run — confirmed via ADR-008's original check,
+re-verified: no Docker, no `psql`). `src/lib/prisma.ts` wires
+`@prisma/adapter-better-sqlite3`. Moving to PostgreSQL means: change the
+provider literal to `"postgresql"`, swap the adapter import to
+`@prisma/adapter-pg`, `prisma generate`, and run a fresh `migrate dev`
+against the real database — a one-time, documented step, not a runtime
+toggle.
+
+**Auth session strategy, decided alongside this:** Auth.js v5 with JWT
+sessions, not database-persisted `Session`/`Account`/`VerificationToken`
+tables — there are no OAuth providers to support (credentials only), and a
+JWT verified server-side on every request already satisfies "never trust
+client-side role checks alone." Cost: revoking a single session early
+(before its JWT expires) isn't possible without added infrastructure; a
+password reset still invalidates future logins immediately since the hash
+changes.
+
+---
+
+## ADR-028 — Service layer: dependency-injected Prisma client, tested against real SQLite
+
+**Date:** 2026-08-13 · **Status:** accepted
+
+The brief asks for a "clean API/service architecture" and tests covering
+CRUD, authorization, validation, relations and error handling. Two
+structural choices make both possible without duplicating logic:
+
+1. **HTTP is a thin wrapper.** `src/app/api/*/route.ts` handlers do exactly
+   three things: call `requireAdmin()`/`requireRole()` where a mutation
+   needs it, call a function in `src/lib/services/*.ts`, and hand the
+   result to `withErrorHandling` (`src/lib/api-response.ts`), which maps
+   `ZodError` → 400, `UnauthorizedError` → 401, `ForbiddenError` → 403,
+   `NotFoundError` → 404, anything else → 500 without leaking its message.
+   All the actual logic — validation, the not-found check, the Prisma
+   call — lives in the service function, callable directly from a Server
+   Component or a future admin action with no request/response round-trip.
+2. **Every service function's last parameter is the Prisma client, defaulting
+   to the real singleton** (`db: PrismaClient = prisma`). Production call
+   sites never pass it. Tests do: `src/lib/test/db.ts` spins up a
+   `:memory:` SQLite database via the *same* driver adapter as production,
+   then replays the actual files in `prisma/migrations/` — not a
+   hand-maintained copy of the schema — so a test runs against the exact
+   DDL production would run. This was chosen over mocking Prisma
+   (`vi.mock`) after the mock approach proved fragile to set up correctly
+   (hoisting order issues); the DI version is a two-line change per
+   function and the tests exercise real SQL, real constraints, and real
+   relations instead of a stubbed return value.
+
+**Why not test through the HTTP layer instead:** Next's Route Handlers have
+no first-party in-process test harness; standing up a real server per test
+run is slower and heavier than calling the service function directly, for
+no added coverage — the route handler itself is thin enough that its only
+untested surface is the `requireAdmin()`/`withErrorHandling` wiring, which
+`src/lib/authz.test.ts` and `src/lib/api-response.test.ts` cover directly.
+
+**Cost:** every new service-layer function must remember the `db` parameter
+convention, and only one resource (`Service`) has the full pattern built out
+today — the other 17 models have schema and migrations but not yet a
+service layer or route handlers. That's deliberate scope for this phase, not
+an oversight: the pattern is proven and repeatable, not exhaustively
+applied.
+
+---
+
+## ADR-029 — Admin dashboard: shared triggers, one Modal fix, two known content gaps
+
+**Date:** 2026-08-13 · **Status:** accepted
+
+Building CRUD screens for ten resources (services, portfolio, software,
+orders, customers, requests, testimonials, FAQ, messages, settings) on top of
+Phase 08's service-layer pattern surfaced a few things worth recording.
+
+**Shared, prop-forwarding triggers, not one component per resource.** The
+first version had a `CreateServiceTrigger` that only destructured `label` and
+dropped every other prop. Radix's `asChild`/`Slot` composition clones its
+`onClick`/`ref` onto the *immediate* child's props — a wrapper that doesn't
+forward `...props` silently eats them, and the button does nothing (caught
+live: the "Add new" button opened no dialog, no console error). Fixed once in
+`src/components/admin/triggers.tsx` (`CreateTrigger`/`EditTrigger`, both
+spread `...props`) and reused across every resource, so the bug class cannot
+recur per-resource.
+
+**`ModalContent` had no `max-height`/scroll.** Forms with 6+ fields (Portfolio,
+Software) overflowed the viewport with the Save button below the fold and no
+way to scroll to it — a real usability bug on any screen shorter than the
+form, not a browser-automation artifact (confirmed: the dialog's own
+`scrollHeight` exceeded its `clientHeight` while `overflow` was unset). Fixed
+in the shared component (`max-h-[85vh] overflow-y-auto`), so every current
+and future modal-based form inherits it.
+
+**`Textarea`/`Input`/`NativeSelect` require a `<Field>` ancestor** — each
+calls `useField()` internally and throws `"Form controls must be rendered
+inside <Field>"` otherwise. Two standalone `Textarea`s (order notes, request
+notes) were written directly in a page without one and 500'd. Fixed, and
+verified every other `Input`/`Textarea`/`NativeSelect` call site is wrapped
+by grepping the codebase rather than trusting a page-by-page glance.
+
+**Two scope gaps, recorded rather than silently dropped:**
+
+1. **Orders have no `File` relation.** The brief's order-detail spec lists
+   "Files" alongside customer/items/price/status/payment/notes/dates, but the
+   Phase 08 schema only relates `File` to `ProjectRequest` and `User`. Adding
+   it is a real (if small) schema change and was left out of this pass rather
+   than rushed in; the order detail page shows every other listed field.
+2. **`SoftwareProduct.faq`** (an array of `{question, answer}` objects) is not
+   editable through the admin form — every other list-shaped field
+   (deliverables, gallery, features, requirements, screenshots) is a
+   newline-separated textarea, but a list of *objects* doesn't fit that
+   pattern without a repeating sub-form this pass didn't build. It defaults
+   to empty on create and is left untouched on update.
+
+**Order status → request status mapping:** the brief asks for "Accept" and
+"Reject" actions on a project request, but `RequestStatus` has no dedicated
+rejected state. Accept moves a request to `CONTACTED` (the team has picked it
+up); Reject moves it to `CLOSED` (not being pursued) — both are also
+reachable directly through the same status dropdown every other resource
+uses, so nothing is locked behind the shortcut buttons.

@@ -21,8 +21,11 @@ Primary audience is Arabic-speaking. French and English are secondary.
 npm run dev        # Turbopack dev server, outputs to .next/dev
 npm run typecheck  # next typegen && tsc --noEmit
 npm run lint       # eslint (flat config)
+npm run test       # vitest run
 npm run build      # production build (Turbopack)
-npm run check      # typecheck + lint + build, in that order
+npm run check      # typecheck + lint + test + build, in that order
+npm run db:seed    # tsx prisma/seed.ts — realistic dev fixtures, see prisma/seed.ts
+npm run db:migrate # prisma migrate dev
 ```
 
 Run `npm run check` before declaring any phase complete. Do not leave known

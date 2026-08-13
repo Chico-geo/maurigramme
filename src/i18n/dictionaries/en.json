@@ -239,5 +239,168 @@
       "whatsappCta": "Send request on WhatsApp",
       "newRequest": "Submit another request"
     }
+  },
+  "auth": {
+    "signInTitle": "Sign in",
+    "signInSubtitle": "For the MAURIGRAMME team.",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signingIn": "Verifying…",
+    "invalidCredentials": "Incorrect email or password",
+    "signOut": "Sign out"
+  },
+  "admin": {
+    "title": "Dashboard",
+    "welcome": "Welcome, {name}",
+    "nav": {
+      "dashboard": "Dashboard",
+      "services": "Services",
+      "portfolio": "Portfolio",
+      "software": "Software",
+      "orders": "Orders",
+      "customers": "Customers",
+      "requests": "Project requests",
+      "testimonials": "Testimonials",
+      "faq": "FAQ",
+      "messages": "Messages",
+      "settings": "Settings"
+    },
+    "dashboard": {
+      "revenue": "Revenue",
+      "ordersCount": "Orders",
+      "customersCount": "Customers",
+      "projectsCount": "Published projects",
+      "requestsCount": "New requests",
+      "softwareSales": "Software sales",
+      "revenueOverTime": "Revenue over time",
+      "ordersByStatus": "Orders by status",
+      "noData": "Not enough data yet"
+    },
+    "actions": {
+      "create": "Add new",
+      "edit": "Edit",
+      "delete": "Delete",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "confirmDeleteTitle": "Confirm deletion",
+      "confirmDeleteBody": "This action cannot be undone. Are you sure?",
+      "view": "View",
+      "close": "Close",
+      "search": "Search…",
+      "noResults": "No results",
+      "allStatuses": "All statuses",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {current} of {total}",
+      "published": "Published",
+      "unpublished": "Unpublished",
+      "publish": "Publish",
+      "unpublish": "Unpublish"
+    },
+    "services": {
+      "title": "Services",
+      "slug": "Slug",
+      "serviceTitle": "Title",
+      "summary": "Summary",
+      "deliverables": "Deliverables (one per line)",
+      "icon": "Icon",
+      "packages": "Packages"
+    },
+    "portfolio": {
+      "title": "Portfolio",
+      "projectTitle": "Project title",
+      "category": "Category",
+      "span": "Grid size",
+      "challenge": "Challenge",
+      "solution": "Solution",
+      "process": "Process",
+      "result": "Result"
+    },
+    "software": {
+      "title": "Software",
+      "name": "Name",
+      "category": "Category",
+      "version": "Version",
+      "price": "Price",
+      "licenseType": "License type",
+      "duration": "Duration",
+      "availability": "Availability",
+      "overview": "Overview"
+    },
+    "orders": {
+      "title": "Orders",
+      "orderNumber": "Order #",
+      "customer": "Customer",
+      "status": "Status",
+      "total": "Total",
+      "date": "Date",
+      "items": "Items",
+      "payments": "Payments",
+      "notes": "Notes",
+      "updateStatus": "Update status",
+      "statuses": {
+        "PENDING": "Pending",
+        "CONFIRMED": "Confirmed",
+        "IN_PROGRESS": "In progress",
+        "REVIEW": "In review",
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled"
+      }
+    },
+    "customers": {
+      "title": "Customers",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "joined": "Joined",
+      "ordersCount": "Orders"
+    },
+    "requests": {
+      "title": "Project requests",
+      "name": "Name",
+      "service": "Service",
+      "status": "Status",
+      "date": "Date",
+      "accept": "Accept",
+      "reject": "Reject",
+      "addNote": "Add note",
+      "statuses": {
+        "NEW": "New",
+        "CONTACTED": "Contacted",
+        "IN_PROGRESS": "In progress",
+        "CLOSED": "Closed"
+      }
+    },
+    "testimonials": {
+      "title": "Testimonials",
+      "quote": "Quote",
+      "author": "Name",
+      "role": "Role"
+    },
+    "faq": {
+      "title": "FAQ",
+      "question": "Question",
+      "answer": "Answer",
+      "order": "Order"
+    },
+    "messages": {
+      "title": "Messages",
+      "from": "From",
+      "subject": "Subject",
+      "date": "Date",
+      "statuses": {
+        "UNREAD": "Unread",
+        "READ": "Read",
+        "REPLIED": "Replied",
+        "ARCHIVED": "Archived"
+      }
+    },
+    "settings": {
+      "title": "Site settings",
+      "maintenanceMode": "Maintenance mode",
+      "saved": "Saved successfully"
+    }
   }
 }

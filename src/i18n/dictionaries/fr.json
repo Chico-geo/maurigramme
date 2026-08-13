@@ -239,5 +239,168 @@
       "whatsappCta": "Envoyer la demande sur WhatsApp",
       "newRequest": "Faire une nouvelle demande"
     }
+  },
+  "auth": {
+    "signInTitle": "Connexion",
+    "signInSubtitle": "Réservé à l'équipe MAURIGRAMME.",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "signIn": "Se connecter",
+    "signingIn": "Vérification…",
+    "invalidCredentials": "E-mail ou mot de passe incorrect",
+    "signOut": "Se déconnecter"
+  },
+  "admin": {
+    "title": "Tableau de bord",
+    "welcome": "Bienvenue, {name}",
+    "nav": {
+      "dashboard": "Tableau de bord",
+      "services": "Services",
+      "portfolio": "Réalisations",
+      "software": "Logiciels",
+      "orders": "Commandes",
+      "customers": "Clients",
+      "requests": "Demandes de projet",
+      "testimonials": "Témoignages",
+      "faq": "FAQ",
+      "messages": "Messages",
+      "settings": "Paramètres"
+    },
+    "dashboard": {
+      "revenue": "Revenus",
+      "ordersCount": "Commandes",
+      "customersCount": "Clients",
+      "projectsCount": "Réalisations publiées",
+      "requestsCount": "Nouvelles demandes",
+      "softwareSales": "Ventes de logiciels",
+      "revenueOverTime": "Revenus dans le temps",
+      "ordersByStatus": "Commandes par statut",
+      "noData": "Pas encore assez de données"
+    },
+    "actions": {
+      "create": "Ajouter",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "saving": "Enregistrement…",
+      "confirmDeleteTitle": "Confirmer la suppression",
+      "confirmDeleteBody": "Cette action est irréversible. Êtes-vous sûr ?",
+      "view": "Voir",
+      "close": "Fermer",
+      "search": "Rechercher…",
+      "noResults": "Aucun résultat",
+      "allStatuses": "Tous les statuts",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "pageOf": "Page {current} sur {total}",
+      "published": "Publié",
+      "unpublished": "Non publié",
+      "publish": "Publier",
+      "unpublish": "Dépublier"
+    },
+    "services": {
+      "title": "Services",
+      "slug": "Identifiant",
+      "serviceTitle": "Titre",
+      "summary": "Résumé",
+      "deliverables": "Livrables (un par ligne)",
+      "icon": "Icône",
+      "packages": "Formules"
+    },
+    "portfolio": {
+      "title": "Réalisations",
+      "projectTitle": "Titre du projet",
+      "category": "Catégorie",
+      "span": "Taille dans la grille",
+      "challenge": "Le défi",
+      "solution": "La solution",
+      "process": "Le processus",
+      "result": "Le résultat"
+    },
+    "software": {
+      "title": "Logiciels",
+      "name": "Nom",
+      "category": "Catégorie",
+      "version": "Version",
+      "price": "Prix",
+      "licenseType": "Type de licence",
+      "duration": "Durée",
+      "availability": "Disponibilité",
+      "overview": "Aperçu"
+    },
+    "orders": {
+      "title": "Commandes",
+      "orderNumber": "N° de commande",
+      "customer": "Client",
+      "status": "Statut",
+      "total": "Total",
+      "date": "Date",
+      "items": "Articles",
+      "payments": "Paiements",
+      "notes": "Notes",
+      "updateStatus": "Mettre à jour le statut",
+      "statuses": {
+        "PENDING": "En attente",
+        "CONFIRMED": "Confirmée",
+        "IN_PROGRESS": "En cours",
+        "REVIEW": "En révision",
+        "COMPLETED": "Terminée",
+        "CANCELLED": "Annulée"
+      }
+    },
+    "customers": {
+      "title": "Clients",
+      "name": "Nom",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "joined": "Date d'inscription",
+      "ordersCount": "Nombre de commandes"
+    },
+    "requests": {
+      "title": "Demandes de projet",
+      "name": "Nom",
+      "service": "Service",
+      "status": "Statut",
+      "date": "Date",
+      "accept": "Accepter",
+      "reject": "Refuser",
+      "addNote": "Ajouter une note",
+      "statuses": {
+        "NEW": "Nouvelle",
+        "CONTACTED": "Contacté",
+        "IN_PROGRESS": "En cours",
+        "CLOSED": "Fermée"
+      }
+    },
+    "testimonials": {
+      "title": "Témoignages",
+      "quote": "Texte",
+      "author": "Nom",
+      "role": "Fonction"
+    },
+    "faq": {
+      "title": "FAQ",
+      "question": "Question",
+      "answer": "Réponse",
+      "order": "Ordre"
+    },
+    "messages": {
+      "title": "Messages",
+      "from": "De",
+      "subject": "Sujet",
+      "date": "Date",
+      "statuses": {
+        "UNREAD": "Non lu",
+        "READ": "Lu",
+        "REPLIED": "Répondu",
+        "ARCHIVED": "Archivé"
+      }
+    },
+    "settings": {
+      "title": "Paramètres du site",
+      "maintenanceMode": "Mode maintenance",
+      "saved": "Enregistré avec succès"
+    }
   }
 }

@@ -49,6 +49,7 @@ export function ModalContent({
         className={cn(
           "fixed left-1/2 top-1/2 z-(--z-modal) -translate-x-1/2 -translate-y-1/2",
           "w-[calc(100vw-2rem)] max-w-lg rounded-lg",
+          "max-h-[85vh] overflow-y-auto",
           "border border-border-subtle bg-surface-overlay p-6 shadow-overlay",
           "data-[state=open]:animate-[mg-scale-in_var(--duration-normal)_var(--ease-out-expo)]",
           className,

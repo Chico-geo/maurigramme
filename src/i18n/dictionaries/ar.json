@@ -239,5 +239,168 @@
       "whatsappCta": "إرسال الطلب عبر واتساب",
       "newRequest": "تقديم طلب جديد"
     }
+  },
+  "auth": {
+    "signInTitle": "تسجيل الدخول",
+    "signInSubtitle": "خاص بفريق MAURIGRAMME.",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "signIn": "تسجيل الدخول",
+    "signingIn": "جارٍ التحقق…",
+    "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+    "signOut": "تسجيل الخروج"
+  },
+  "admin": {
+    "title": "لوحة التحكم",
+    "welcome": "مرحباً، {name}",
+    "nav": {
+      "dashboard": "لوحة القيادة",
+      "services": "الخدمات",
+      "portfolio": "الأعمال",
+      "software": "البرامج",
+      "orders": "الطلبات",
+      "customers": "العملاء",
+      "requests": "طلبات المشاريع",
+      "testimonials": "آراء العملاء",
+      "faq": "الأسئلة الشائعة",
+      "messages": "الرسائل",
+      "settings": "الإعدادات"
+    },
+    "dashboard": {
+      "revenue": "الإيرادات",
+      "ordersCount": "الطلبات",
+      "customersCount": "العملاء",
+      "projectsCount": "الأعمال المنشورة",
+      "requestsCount": "طلبات جديدة",
+      "softwareSales": "مبيعات البرامج",
+      "revenueOverTime": "الإيرادات عبر الزمن",
+      "ordersByStatus": "الطلبات حسب الحالة",
+      "noData": "لا توجد بيانات كافية بعد"
+    },
+    "actions": {
+      "create": "إضافة جديد",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "saving": "جارٍ الحفظ…",
+      "confirmDeleteTitle": "تأكيد الحذف",
+      "confirmDeleteBody": "هذا الإجراء لا يمكن التراجع عنه. هل أنت متأكد؟",
+      "view": "عرض",
+      "close": "إغلاق",
+      "search": "بحث…",
+      "noResults": "لا توجد نتائج",
+      "allStatuses": "كل الحالات",
+      "previous": "السابق",
+      "next": "التالي",
+      "pageOf": "صفحة {current} من {total}",
+      "published": "منشور",
+      "unpublished": "غير منشور",
+      "publish": "نشر",
+      "unpublish": "إلغاء النشر"
+    },
+    "services": {
+      "title": "الخدمات",
+      "slug": "المعرّف",
+      "serviceTitle": "العنوان",
+      "summary": "الملخص",
+      "deliverables": "المخرجات (سطر لكل عنصر)",
+      "icon": "الأيقونة",
+      "packages": "الباقات"
+    },
+    "portfolio": {
+      "title": "الأعمال",
+      "projectTitle": "عنوان المشروع",
+      "category": "الفئة",
+      "span": "الحجم في الشبكة",
+      "challenge": "التحدي",
+      "solution": "الحل",
+      "process": "العملية",
+      "result": "النتيجة"
+    },
+    "software": {
+      "title": "البرامج",
+      "name": "الاسم",
+      "category": "الفئة",
+      "version": "الإصدار",
+      "price": "السعر",
+      "licenseType": "نوع الترخيص",
+      "duration": "المدة",
+      "availability": "التوفر",
+      "overview": "نظرة عامة"
+    },
+    "orders": {
+      "title": "الطلبات",
+      "orderNumber": "رقم الطلب",
+      "customer": "العميل",
+      "status": "الحالة",
+      "total": "الإجمالي",
+      "date": "التاريخ",
+      "items": "العناصر",
+      "payments": "الدفعات",
+      "notes": "ملاحظات",
+      "updateStatus": "تحديث الحالة",
+      "statuses": {
+        "PENDING": "قيد الانتظار",
+        "CONFIRMED": "مؤكّد",
+        "IN_PROGRESS": "قيد التنفيذ",
+        "REVIEW": "قيد المراجعة",
+        "COMPLETED": "مكتمل",
+        "CANCELLED": "ملغى"
+      }
+    },
+    "customers": {
+      "title": "العملاء",
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "joined": "تاريخ الانضمام",
+      "ordersCount": "عدد الطلبات"
+    },
+    "requests": {
+      "title": "طلبات المشاريع",
+      "name": "الاسم",
+      "service": "الخدمة",
+      "status": "الحالة",
+      "date": "التاريخ",
+      "accept": "قبول",
+      "reject": "رفض",
+      "addNote": "إضافة ملاحظة",
+      "statuses": {
+        "NEW": "جديد",
+        "CONTACTED": "تم التواصل",
+        "IN_PROGRESS": "قيد التنفيذ",
+        "CLOSED": "مغلق"
+      }
+    },
+    "testimonials": {
+      "title": "آراء العملاء",
+      "quote": "النص",
+      "author": "الاسم",
+      "role": "الصفة"
+    },
+    "faq": {
+      "title": "الأسئلة الشائعة",
+      "question": "السؤال",
+      "answer": "الإجابة",
+      "order": "الترتيب"
+    },
+    "messages": {
+      "title": "الرسائل",
+      "from": "من",
+      "subject": "الموضوع",
+      "date": "التاريخ",
+      "statuses": {
+        "UNREAD": "غير مقروءة",
+        "READ": "مقروءة",
+        "REPLIED": "تم الرد",
+        "ARCHIVED": "مؤرشفة"
+      }
+    },
+    "settings": {
+      "title": "إعدادات الموقع",
+      "maintenanceMode": "وضع الصيانة",
+      "saved": "تم الحفظ بنجاح"
+    }
   }
 }

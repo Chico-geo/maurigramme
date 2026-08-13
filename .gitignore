@@ -37,6 +37,14 @@ yarn-error.log*
 # vercel
 .vercel
 
+# prisma — the dev SQLite file is local state, not source; migrations *are*
+# committed (prisma/migrations)
+prisma/dev.db
+prisma/dev.db-journal
+
+# uploaded files — never web-accessible, never committed (src/lib/storage)
+/storage
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

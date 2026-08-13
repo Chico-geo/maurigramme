@@ -166,36 +166,111 @@ errors, the review step accurately recaps every prior answer, and the
 generated WhatsApp message was confirmed end-to-end to contain every
 submitted field with resolved (not raw-key) labels.
 
-## Phase 08 — Backend & data — **L**
+## ✅ Phase 08 — Backend & data *(complete)* — **L**
 
-Prisma schema for all models, SQLite in dev with `postgresql` provider for
-production. Seed script using the placeholder content. Data access layer.
-Content migrates from `src/content/` to the database behind the same
-interfaces.
+Prisma schema for all 18 models (`prisma/schema.prisma`), SQLite in dev —
+`provider = "postgresql"` for production is a one-line change plus a driver
+adapter swap, not a runtime toggle; see ADR-027 for why. Migrations
+(`prisma/migrations/`) and a seed script (`prisma/seed.ts`) that reuses real
+content from `src/content/` for services/categories/FAQ, with clearly-fake
+transactional fixtures (a test order, request, message) for exercising CRUD
+— content migration from `src/content/` to the database as the site's
+actual read path is **not** done; the public site still reads static
+content modules, only the new `/api/services` surface reads the database.
 
-## Phase 09 — Admin dashboard — **L**
+A full CRUD + service-layer pattern is built and tested for one resource
+(`Service`) — `src/lib/services/service-catalog.ts` behind
+`src/app/api/services/`, see ADR-028. The other 17 models have schema and
+migrations but not yet a service layer; the pattern is proven and repeats
+directly.
 
-`/admin` with dashboard, services, portfolio, software, orders, customers,
-requests, testimonials, FAQ, messages, settings. Deny-by-default routing.
+Secure file storage abstraction (`src/lib/storage/`, ADR from this phase):
+local disk today, outside `public/`, swappable for a cloud provider later
+without touching callers. Wired into `/request`'s file upload, which now
+also persists a `ProjectRequest` row on success — closing ADR-026's noted
+gap.
 
-## Phase 10 — Orders — **M**
+**Verified:** `npm run check` green (typecheck + lint + **30 tests** + build,
+53 static pages). Tests cover CRUD, validation, database relations,
+authorization (including that a non-admin role is rejected, not just an
+unauthenticated request), and error-to-HTTP-status mapping — against a real
+`:memory:` SQLite database built by replaying the actual migration SQL, not
+a mock. Live-verified in the browser: seeded admin sign-in → `/admin`
+access → sign-out → gate re-closes; unauthenticated `POST /api/services`
+returns 401.
 
-Order lifecycle: `PENDING → CONFIRMED → IN_PROGRESS → REVIEW → COMPLETED`,
-plus `CANCELLED`. Status transitions validated server-side.
+## ✅ Phase 09 — Admin dashboard *(complete)* — **L**
 
-## Phase 11 — Authentication — **M**
+`/admin` is a real dashboard now: 6 stat cards (revenue, orders, customers,
+published projects, new requests, software sales) pulled from live Prisma
+aggregates, plus a revenue-over-time line chart and an orders-by-status bar
+chart (Recharts, themed off the design tokens, real "not enough data yet"
+states rather than an empty chart when the tables are sparse).
 
-`ADMIN`, `CUSTOMER`, `PROVIDER` roles. Session handling, route protection at
-the server boundary, password reset. Provider role scaffolded for the future
-marketplace but not exposed.
+Full CRUD (list with search + pagination, create/edit via `Modal`, delete
+via a confirmation dialog) for Services (+ inline per-package starting-price
+editing), Portfolio, Software, Testimonials, and FAQ — every field in this
+tier's brief ("service descriptions, portfolio, FAQ, testimonials, software
+products, pricing") is admin-editable with no code change. Customers and
+Messages get list + detail (no create/delete — customers register
+themselves once auth is customer-facing; messages arrive from `/contact`,
+not yet built). Settings is a key-value form (`maintenance_mode` today,
+`SiteSetting` ready for more keys later).
 
-## Phase 12 — WhatsApp & request flow — **M**
+The gate: `src/proxy.ts` denies `/admin/*` to non-admins at the server
+boundary, `AdminLayout` re-checks with `requireAdmin()` regardless (ADR-006's
+redundancy pattern), and every mutating Server Action calls `requireAdmin()`
+again independently — a Server Action is its own callable endpoint, not
+covered by the page-level gate that happened to render its trigger.
 
-**`/request` itself shipped early in Phase 07** — see ADR-026. What remains
-here: persisting each validated submission as a `ProjectRequest` row once
-Phase 08's database exists, so a request survives even if the requester never
-completes the WhatsApp handoff, and surfacing that record in the Phase 09
-admin.
+**Two content-editing gaps, not silently dropped — see ADR-029:**
+`SoftwareProduct.faq` (array of Q&A objects) isn't editable through this
+pass's form; order "Files" aren't supported because `Order` has no `File`
+relation in the Phase 08 schema.
+
+**Verified:** `npm run check` green (83 static pages plus 14 new dynamic
+`/admin/*` routes, all auth-gated so none prerender). Live in the browser:
+full create→list→edit round-trip on Services
+(package price, title, deliverables) and Portfolio (category relation,
+span, gallery); a real bug caught and fixed along the way — `ModalContent`
+had no `max-height`, so 6+ field forms put the Save button below the fold
+with no scroll (now `max-h-[85vh] overflow-y-auto`, applies to every modal
+sitewide).
+
+## ✅ Phase 10 — Orders *(complete)* — **M**
+
+Order lifecycle `PENDING → CONFIRMED → IN_PROGRESS → REVIEW → COMPLETED`,
+plus `CANCELLED`, unchanged from the Phase 08 schema. `/admin/orders` lists
+with search + status filter; `/admin/orders/[id]` shows customer, line
+items, total, payments, and a status-update form — validated server-side via
+the same `requireAdmin()` + Zod pattern as every other mutation, confirmed
+live (changed a seeded order's status, watched it persist and the list
+re-reflect it via `revalidatePath`). "Files" per order is the one listed
+field not yet supported — see ADR-029.
+
+## ⏳ Phase 11 — Authentication — **M**, mostly delivered in Phase 08
+
+Auth.js v5, credentials provider, bcrypt-hashed passwords, JWT sessions
+(ADR-027 — no OAuth to support, so no `Session`/`Account` tables). `ADMIN`,
+`CUSTOMER`, `PROVIDER` roles on `User.role`; `requireUser()`/`requireRole()`/
+`requireAdmin()` (`src/lib/authz.ts`) are the one place anything asks "who is
+this" — always by re-verifying server-side, never by trusting a client claim.
+Route protection at the server boundary is live (`src/proxy.ts` + the
+admin page's own redundant check). **Not built:** password reset — no email
+provider exists to deliver a reset link, so this is blocked on the same gap
+ADR-026 already named for request notifications, not forgotten.
+
+## ✅ Phase 12 — WhatsApp & request flow *(complete)* — **M**
+
+`/request` shipped early in Phase 07 (ADR-026); Phase 08 closed the gap it
+left open — every validated submission also persists as a `ProjectRequest`
+row (plus a `File` row if an attachment was included). Phase 09 added the
+other half: `/admin/requests` lists every submission with status filtering,
+`/admin/requests/[id]` shows the full submission and lets an admin accept,
+reject, set any status, or leave an internal note (never shown to the
+requester). The WhatsApp handoff is unchanged and still the way a request
+actually reaches the team on submission — the admin view is the record of
+it, not a replacement for it.
 
 ## Phase 13 — Payment architecture — **M**
 
