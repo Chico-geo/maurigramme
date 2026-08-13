@@ -1,0 +1,80 @@
+"use client";
+
+import * as D from "@radix-ui/react-dialog";
+import { X } from "lucide-react";
+import type { ComponentProps, ReactNode } from "react";
+import { cn } from "@/lib/cn";
+import { IconButton } from "@/components/ui/icon-button";
+
+/**
+ * Radix Dialog handles the parts that are easy to get wrong: focus trap,
+ * focus restore on close, `aria-modal`, escape handling and scroll lock.
+ */
+
+export const ModalRoot = D.Root;
+export const ModalTrigger = D.Trigger;
+export const ModalClose = D.Close;
+
+export function ModalOverlay({ className, ...props }: ComponentProps<typeof D.Overlay>) {
+  return (
+    <D.Overlay
+      className={cn(
+        "fixed inset-0 z-(--z-overlay) bg-obsidian/80",
+        "data-[state=open]:animate-[mg-fade-in_var(--duration-normal)_var(--ease-out-expo)]",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function ModalContent({
+  className,
+  children,
+  title,
+  description,
+  closeLabel,
+  ...props
+}: ComponentProps<typeof D.Content> & {
+  title: string;
+  description?: string;
+  /** Localised accessible name for the close control. */
+  closeLabel: string;
+  children: ReactNode;
+}) {
+  return (
+    <D.Portal>
+      <ModalOverlay />
+      <D.Content
+        className={cn(
+          "fixed left-1/2 top-1/2 z-(--z-modal) -translate-x-1/2 -translate-y-1/2",
+          "w-[calc(100vw-2rem)] max-w-lg rounded-lg",
+          "border border-border-subtle bg-surface-overlay p-6 shadow-overlay",
+          "data-[state=open]:animate-[mg-scale-in_var(--duration-normal)_var(--ease-out-expo)]",
+          className,
+        )}
+        {...props}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <D.Title className="text-2xl font-semibold text-text-primary">{title}</D.Title>
+          <D.Close asChild>
+            <IconButton label={closeLabel} size="sm" className="-me-1 -mt-1">
+              <X aria-hidden="true" />
+            </IconButton>
+          </D.Close>
+        </div>
+
+        {description ? (
+          <D.Description className="mt-2 text-base text-text-muted">
+            {description}
+          </D.Description>
+        ) : (
+          // Radix warns without a description; this satisfies it silently.
+          <D.Description className="sr-only">{title}</D.Description>
+        )}
+
+        <div className="mt-6">{children}</div>
+      </D.Content>
+    </D.Portal>
+  );
+}

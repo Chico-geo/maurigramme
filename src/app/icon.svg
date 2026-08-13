@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Placeholder mark until a real logo is supplied (ADR-009). Angular M,
+       mitred joins, no curves — dune geometry rather than a soft monogram. -->
+  <rect width="32" height="32" rx="6" fill="#080808"/>
+  <path d="M8 24.5V9l8 8.6L24 9v15.5"
+        fill="none"
+        stroke="#C8A878"
+        stroke-width="3.2"
+        stroke-linejoin="miter"
+        stroke-miterlimit="8"/>
+</svg>

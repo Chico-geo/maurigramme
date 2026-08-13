@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "siteName": "MAURIGRAMME",
+    "locale": "العربية",
+    "tagline": "نحوّل أفكارك الرقمية إلى واقع"
+  },
+  "common": {
+    "skipToContent": "تخطَّ إلى المحتوى",
+    "close": "إغلاق",
+    "dismiss": "تجاهل",
+    "openMenu": "فتح القائمة",
+    "menu": "القائمة",
+    "changeLanguage": "تغيير اللغة"
+  },
+  "nav": {
+    "home": "الرئيسية",
+    "services": "الخدمات",
+    "portfolio": "أعمالنا",
+    "software": "البرامج",
+    "webDevelopment": "تطوير المواقع",
+    "about": "من نحن",
+    "faq": "الأسئلة الشائعة",
+    "contact": "تواصل معنا"
+  },
+  "cta": {
+    "start": "ابدأ مشروعك",
+    "explore": "اكتشف خدماتنا",
+    "request": "اطلب خدمة",
+    "whatsapp": "تواصل عبر واتساب",
+    "viewAll": "عرض الكل",
+    "learnMore": "اعرف المزيد"
+  },
+  "footer": {
+    "rights": "جميع الحقوق محفوظة",
+    "navigation": "التنقل",
+    "company": "الشركة"
+  },
+  "services": {
+    "eyebrow": "خدماتنا",
+    "title": "ست خدمات، فريق واحد",
+    "subtitle": "من الفكرة إلى الإطلاق، كل ما يحتاجه حضورك الرقمي تجده هنا.",
+    "allServices": "كل الخدمات",
+    "featuresLabel": "ما يشمله",
+    "processLabel": "كيف نعمل",
+    "packagesLabel": "الباقات",
+    "packagesTitle": "اختر النطاق الأقرب لمشروعك",
+    "packagesBody": "كل باقة قابلة للتعديل بعد المحادثة الأولى. السعر يُحدَّد بعد فهم تفاصيل مشروعك.",
+    "portfolioLabel": "أعمال ذات صلة",
+    "faqLabel": "أسئلة حول هذه الخدمة",
+    "ctaTitle": "جاهز تبدأ في {service}؟",
+    "ctaBody": "أخبرنا بتفاصيل مشروعك ونعود إليك بخطة عمل واضحة.",
+    "getQuote": "احصل على عرض سعر",
+    "tiers": {
+      "essential": {
+        "name": "أساسي",
+        "tagline": "نطاق مركّز يغطي احتياجك الأساسي بسرعة."
+      },
+      "professional": {
+        "name": "احترافي",
+        "tagline": "التغطية الكاملة لكل ما تحتاجه هذه الخدمة — الخيار الأكثر طلباً."
+      },
+      "custom": {
+        "name": "مخصص",
+        "tagline": "نطاق مصمّم خصيصاً لمتطلبات أكبر أو مستمرة، بالتنسيق المباشر معك."
+      }
+    }
+  },
+  "portfolio": {
+    "eyebrow": "أعمالنا",
+    "title": "أعمال نصنعها لتُرى",
+    "subtitle": "نشتغل على الهوية والفيديو والمواقع والموشن. كل مشروع يبدأ من سؤال واحد: ما الذي يجب أن يشعر به من يراه؟",
+    "filterAll": "الكل",
+    "filterLabel": "تصفية حسب الفئة",
+    "noResultsTitle": "لا توجد أعمال في هذه الفئة بعد",
+    "noResultsBody": "جرّب فئة أخرى، أو تواصل معنا مباشرة لنطلعك على أعمال مناسبة لمجالك.",
+    "backToPortfolio": "كل الأعمال",
+    "caseStudy": {
+      "challenge": "التحدي",
+      "solution": "الحل",
+      "process": "العملية",
+      "result": "النتيجة",
+      "gallery": "المعرض"
+    }
+  },
+  "software": {
+    "eyebrow": "متجر البرامج",
+    "title": "تراخيص واشتراكات برمجية أصلية",
+    "subtitle": "برامج احترافية بمصادر رسمية وفواتير موثّقة، مع متابعة التفعيل والتجديد.",
+    "legalNotice": "تراخيص قانونية فقط. لا نتعامل مع النسخ المقرصنة أو مولّدات المفاتيح أو أي وسيلة لتجاوز التفعيل.",
+    "searchPlaceholder": "ابحث عن برنامج…",
+    "searchLabel": "البحث",
+    "filterLabel": "تصفية النتائج",
+    "categoryLabel": "الفئة",
+    "licenseLabel": "نوع الترخيص",
+    "durationLabel": "المدة",
+    "availabilityLabel": "التوفر",
+    "priceLabel": "السعر (أوقية)",
+    "priceMin": "من",
+    "priceMax": "إلى",
+    "sortLabel": "الترتيب",
+    "clearFilters": "إعادة تعيين",
+    "allCategories": "كل الفئات",
+    "anyLicense": "أي ترخيص",
+    "anyDuration": "أي مدة",
+    "categories": {
+      "engineering": "الهندسة",
+      "design": "التصميم",
+      "architecture": "العمارة",
+      "programming": "البرمجة",
+      "video-editing": "مونتاج الفيديو",
+      "productivity": "الإنتاجية",
+      "business": "الأعمال",
+      "security": "الأمن"
+    },
+    "licenseTypes": {
+      "perpetual": "دائم",
+      "subscription": "اشتراك"
+    },
+    "durations": {
+      "month": "شهري",
+      "year": "سنوي",
+      "lifetime": "مدى الحياة"
+    },
+    "availability": {
+      "in-stock": "متوفر",
+      "made-to-order": "عند الطلب",
+      "unavailable": "غير متوفر"
+    },
+    "sort": {
+      "relevance": "الأكثر صلة",
+      "price-asc": "السعر: من الأقل للأعلى",
+      "price-desc": "السعر: من الأعلى للأقل",
+      "name": "الاسم"
+    },
+    "viewDetails": "عرض التفاصيل",
+    "buyNow": "شراء الآن",
+    "inquireWhatsapp": "استفسر عبر واتساب",
+    "noResultsTitle": "لا توجد نتائج مطابقة",
+    "noResultsBody": "جرّب تعديل الفلاتر أو كلمة البحث، أو تواصل معنا لطلب برنامج غير مدرج.",
+    "featuresLabel": "المزايا",
+    "requirementsLabel": "متطلبات التشغيل",
+    "licenseInfoLabel": "معلومات الترخيص",
+    "screenshotsLabel": "لقطات الشاشة",
+    "pricingLabel": "السعر",
+    "faqLabel": "أسئلة شائعة",
+    "version": "الإصدار",
+    "backToSoftware": "كل البرامج"
+  }
+}

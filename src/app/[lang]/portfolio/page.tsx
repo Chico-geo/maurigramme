@@ -1,0 +1,91 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { isLocale } from "@/i18n/config";
+import { getDictionaryFor } from "@/i18n/dictionaries";
+import { portfolioCategories, portfolioItems } from "@/content/showcase";
+
+import { Navbar } from "@/components/layout/navbar";
+import { Footer } from "@/components/layout/footer";
+import { WhatsAppButton } from "@/components/layout/whatsapp-button";
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
+import { Container } from "@/components/layout/container";
+import { AnimatedText, SectionLabel } from "@/components/motion/animated-text";
+import { Reveal } from "@/components/motion/reveal";
+import { PortfolioFilter } from "@/components/sections/portfolio-filter";
+import { PortfolioGrid } from "@/components/sections/portfolio-grid";
+
+export async function generateMetadata(
+  props: PageProps<"/[lang]/portfolio">,
+): Promise<Metadata> {
+  const { lang: locale } = await props.params;
+  if (!isLocale(locale)) return {};
+  const dict = await getDictionaryFor(locale);
+  return { title: `${dict.portfolio.title} — ${dict.meta.siteName}`, description: dict.portfolio.subtitle };
+}
+
+export default async function PortfolioPage(props: PageProps<"/[lang]/portfolio">) {
+  const { lang: locale } = await props.params;
+  if (!isLocale(locale)) notFound();
+
+  const dict = await getDictionaryFor(locale);
+  const { category } = await props.searchParams;
+  const active = typeof category === "string" ? category : undefined;
+
+  // An unknown category value falls back to "all" rather than showing a
+  // false empty state — a stale or hand-edited URL should not look broken.
+  const isKnownCategory = active !== undefined && portfolioCategories.includes(active as (typeof portfolioCategories)[number]);
+  const filtered = isKnownCategory ? portfolioItems.filter((item) => item.category === active) : portfolioItems;
+
+  return (
+    <>
+      <SmoothScroll />
+      <Navbar locale={locale} dict={dict} />
+
+      <main id="main">
+        <section className="border-b border-border-subtle pt-14 pb-16 md:pt-20 md:pb-20">
+          <Container>
+            <Reveal>
+              <SectionLabel>{dict.portfolio.eyebrow}</SectionLabel>
+            </Reveal>
+            <AnimatedText
+              text={dict.portfolio.title}
+              as="h1"
+              className="mt-5 max-w-2xl text-4xl font-bold leading-(--lh-tight) md:text-5xl lg:text-6xl"
+            />
+            <Reveal delay={0.15}>
+              <p className="mt-6 max-w-xl text-lg text-text-muted">{dict.portfolio.subtitle}</p>
+            </Reveal>
+          </Container>
+        </section>
+
+        <section className="py-16 md:py-24">
+          <Container>
+            <PortfolioFilter
+              locale={locale}
+              categories={portfolioCategories}
+              active={isKnownCategory ? active : undefined}
+              allLabel={dict.portfolio.filterAll}
+              filterLabel={dict.portfolio.filterLabel}
+            />
+
+            <div className="mt-10">
+              <PortfolioGrid
+                items={filtered}
+                locale={locale}
+                emptyState={{
+                  title: dict.portfolio.noResultsTitle,
+                  body: dict.portfolio.noResultsBody,
+                  cta: dict.cta.request,
+                  href: `/${locale}/contact`,
+                }}
+              />
+            </div>
+          </Container>
+        </section>
+      </main>
+
+      <Footer locale={locale} dict={dict} />
+      <WhatsAppButton label={dict.cta.whatsapp} />
+    </>
+  );
+}

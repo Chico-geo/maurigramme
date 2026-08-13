@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "siteName": "MAURIGRAMME",
+    "locale": "Français",
+    "tagline": "Nous transformons vos idées numériques en réalité"
+  },
+  "common": {
+    "skipToContent": "Aller au contenu",
+    "close": "Fermer",
+    "dismiss": "Ignorer",
+    "openMenu": "Ouvrir le menu",
+    "menu": "Menu",
+    "changeLanguage": "Changer de langue"
+  },
+  "nav": {
+    "home": "Accueil",
+    "services": "Services",
+    "portfolio": "Réalisations",
+    "software": "Logiciels",
+    "webDevelopment": "Développement web",
+    "about": "À propos",
+    "faq": "FAQ",
+    "contact": "Contact"
+  },
+  "cta": {
+    "start": "Démarrer votre projet",
+    "explore": "Découvrir nos services",
+    "request": "Demander un service",
+    "whatsapp": "Écrire sur WhatsApp",
+    "viewAll": "Tout voir",
+    "learnMore": "En savoir plus"
+  },
+  "footer": {
+    "rights": "Tous droits réservés",
+    "navigation": "Navigation",
+    "company": "Entreprise"
+  },
+  "services": {
+    "eyebrow": "Nos services",
+    "title": "Six services, une seule équipe",
+    "subtitle": "De l'idée au lancement, tout ce dont votre présence numérique a besoin.",
+    "allServices": "Tous les services",
+    "featuresLabel": "Ce qui est inclus",
+    "processLabel": "Comment nous travaillons",
+    "packagesLabel": "Formules",
+    "packagesTitle": "Choisissez le périmètre le plus proche de votre projet",
+    "packagesBody": "Chaque formule est ajustable après le premier échange. Le prix est fixé une fois votre projet compris en détail.",
+    "portfolioLabel": "Réalisations liées",
+    "faqLabel": "Questions sur ce service",
+    "ctaTitle": "Prêt à démarrer en {service} ?",
+    "ctaBody": "Décrivez-nous votre projet, nous revenons vers vous avec un plan clair.",
+    "getQuote": "Demander un devis",
+    "tiers": {
+      "essential": {
+        "name": "Essentiel",
+        "tagline": "Un périmètre ciblé qui couvre rapidement l'essentiel."
+      },
+      "professional": {
+        "name": "Professionnel",
+        "tagline": "La couverture complète de ce service — le choix le plus demandé."
+      },
+      "custom": {
+        "name": "Sur mesure",
+        "tagline": "Un périmètre conçu pour des besoins plus larges ou continus, en coordination directe avec vous."
+      }
+    }
+  },
+  "portfolio": {
+    "eyebrow": "Réalisations",
+    "title": "Des réalisations faites pour être vues",
+    "subtitle": "Identité, vidéo, web et motion. Chaque projet part d'une seule question : que doit ressentir celui qui le voit ?",
+    "filterAll": "Tout",
+    "filterLabel": "Filtrer par catégorie",
+    "noResultsTitle": "Aucune réalisation dans cette catégorie pour l'instant",
+    "noResultsBody": "Essayez une autre catégorie, ou contactez-nous directement pour des exemples adaptés à votre secteur.",
+    "backToPortfolio": "Toutes les réalisations",
+    "caseStudy": {
+      "challenge": "Le défi",
+      "solution": "La solution",
+      "process": "Le processus",
+      "result": "Le résultat",
+      "gallery": "Galerie"
+    }
+  },
+  "software": {
+    "eyebrow": "Boutique logiciels",
+    "title": "Licences et abonnements logiciels authentiques",
+    "subtitle": "Des logiciels professionnels via des sources officielles et des factures vérifiables, avec suivi de l'activation et du renouvellement.",
+    "legalNotice": "Licences légales uniquement. Nous ne traitons pas les copies piratées, générateurs de clés ou tout moyen de contourner l'activation.",
+    "searchPlaceholder": "Rechercher un logiciel…",
+    "searchLabel": "Recherche",
+    "filterLabel": "Filtrer les résultats",
+    "categoryLabel": "Catégorie",
+    "licenseLabel": "Type de licence",
+    "durationLabel": "Durée",
+    "availabilityLabel": "Disponibilité",
+    "priceLabel": "Prix (MRU)",
+    "priceMin": "De",
+    "priceMax": "À",
+    "sortLabel": "Trier",
+    "clearFilters": "Réinitialiser",
+    "allCategories": "Toutes les catégories",
+    "anyLicense": "Toute licence",
+    "anyDuration": "Toute durée",
+    "categories": {
+      "engineering": "Ingénierie",
+      "design": "Design",
+      "architecture": "Architecture",
+      "programming": "Programmation",
+      "video-editing": "Montage vidéo",
+      "productivity": "Productivité",
+      "business": "Entreprise",
+      "security": "Sécurité"
+    },
+    "licenseTypes": {
+      "perpetual": "Perpétuelle",
+      "subscription": "Abonnement"
+    },
+    "durations": {
+      "month": "Mensuel",
+      "year": "Annuel",
+      "lifetime": "À vie"
+    },
+    "availability": {
+      "in-stock": "Disponible",
+      "made-to-order": "Sur commande",
+      "unavailable": "Indisponible"
+    },
+    "sort": {
+      "relevance": "Pertinence",
+      "price-asc": "Prix : croissant",
+      "price-desc": "Prix : décroissant",
+      "name": "Nom"
+    },
+    "viewDetails": "Voir les détails",
+    "buyNow": "Acheter maintenant",
+    "inquireWhatsapp": "Demander sur WhatsApp",
+    "noResultsTitle": "Aucun résultat correspondant",
+    "noResultsBody": "Essayez d'ajuster les filtres ou la recherche, ou contactez-nous pour un logiciel non listé.",
+    "featuresLabel": "Fonctionnalités",
+    "requirementsLabel": "Configuration requise",
+    "licenseInfoLabel": "Informations de licence",
+    "screenshotsLabel": "Captures d'écran",
+    "pricingLabel": "Prix",
+    "faqLabel": "Questions fréquentes",
+    "version": "Version",
+    "backToSoftware": "Tous les logiciels"
+  }
+}

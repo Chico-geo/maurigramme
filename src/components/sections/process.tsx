@@ -1,0 +1,63 @@
+"use client";
+
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useRef } from "react";
+import { processSteps } from "@/content/homepage";
+import { Section, SectionHeader } from "@/components/sections/section";
+import { RevealItem, RevealGroup } from "@/components/motion/reveal";
+
+/**
+ * The five stages, connected by a line that draws itself as the section
+ * scrolls past.
+ *
+ * The connector is a `scaleX` transform with a direction-aware origin — in
+ * RTL it must grow from the right, so `transform-origin` follows the reading
+ * direction rather than being pinned to `left`.
+ */
+export function Process({ label }: { label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 75%", "end 60%"],
+  });
+
+  const scale = useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [0, 1]);
+
+  return (
+    <Section id="process">
+      <SectionHeader
+        label={label}
+        title="خمس مراحل واضحة، بلا مفاجآت"
+        body="تعرف من البداية أين وصل مشروعك وما الخطوة التالية. لا صندوق أسود ولا انتظار بلا تفسير."
+      />
+
+      <div ref={ref} className="relative mt-16">
+        {/* Rail sits behind the numbers; hidden on small screens where the
+            steps stack vertically and a horizontal line would be meaningless. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-6 hidden h-px bg-border-subtle lg:block"
+        />
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: scale }}
+          className="absolute inset-x-0 top-6 hidden h-px origin-[left] bg-accent-premium lg:block rtl:origin-[right]"
+        />
+
+        <RevealGroup className="grid gap-10 lg:grid-cols-5 lg:gap-6" stagger={0.09}>
+          {processSteps.map(({ number, title, body }) => (
+            <RevealItem key={number} className="relative">
+              <span className="relative z-(--z-raised) inline-grid size-12 place-items-center rounded-pill border border-border-strong bg-surface-base font-mono text-sm text-accent-premium">
+                {number}
+              </span>
+              <h3 className="mt-5 text-xl font-semibold">{title}</h3>
+              <p className="mt-2.5 text-base text-text-muted">{body}</p>
+            </RevealItem>
+          ))}
+        </RevealGroup>
+      </div>
+    </Section>
+  );
+}

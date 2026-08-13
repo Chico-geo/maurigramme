@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "siteName": "MAURIGRAMME",
+    "locale": "English",
+    "tagline": "We turn your digital ideas into reality"
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "close": "Close",
+    "dismiss": "Dismiss",
+    "openMenu": "Open menu",
+    "menu": "Menu",
+    "changeLanguage": "Change language"
+  },
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "portfolio": "Work",
+    "software": "Software",
+    "webDevelopment": "Web development",
+    "about": "About",
+    "faq": "FAQ",
+    "contact": "Contact"
+  },
+  "cta": {
+    "start": "Start your project",
+    "explore": "Explore our services",
+    "request": "Request a service",
+    "whatsapp": "Message on WhatsApp",
+    "viewAll": "View all",
+    "learnMore": "Learn more"
+  },
+  "footer": {
+    "rights": "All rights reserved",
+    "navigation": "Navigation",
+    "company": "Company"
+  },
+  "services": {
+    "eyebrow": "Our services",
+    "title": "Six services, one team",
+    "subtitle": "From idea to launch, everything your digital presence needs.",
+    "allServices": "All services",
+    "featuresLabel": "What's included",
+    "processLabel": "How we work",
+    "packagesLabel": "Packages",
+    "packagesTitle": "Pick the scope closest to your project",
+    "packagesBody": "Every package is adjustable after the first conversation. Price is set once we understand your project in detail.",
+    "portfolioLabel": "Related work",
+    "faqLabel": "Questions about this service",
+    "ctaTitle": "Ready to start on {service}?",
+    "ctaBody": "Tell us about your project and we'll get back to you with a clear plan.",
+    "getQuote": "Get a quote",
+    "tiers": {
+      "essential": {
+        "name": "Essential",
+        "tagline": "A focused scope that covers your core need quickly."
+      },
+      "professional": {
+        "name": "Professional",
+        "tagline": "Full coverage of everything this service offers — the most requested option."
+      },
+      "custom": {
+        "name": "Custom",
+        "tagline": "A scope designed for larger or ongoing needs, coordinated directly with you."
+      }
+    }
+  },
+  "portfolio": {
+    "eyebrow": "Our work",
+    "title": "Work made to be seen",
+    "subtitle": "Identity, video, web and motion. Every project starts from one question: what should the viewer feel?",
+    "filterAll": "All",
+    "filterLabel": "Filter by category",
+    "noResultsTitle": "No work in this category yet",
+    "noResultsBody": "Try another category, or contact us directly for examples suited to your field.",
+    "backToPortfolio": "All work",
+    "caseStudy": {
+      "challenge": "The challenge",
+      "solution": "The solution",
+      "process": "The process",
+      "result": "The result",
+      "gallery": "Gallery"
+    }
+  },
+  "software": {
+    "eyebrow": "Software Hub",
+    "title": "Genuine software licences and subscriptions",
+    "subtitle": "Professional software through official sources with verifiable invoices, plus activation and renewal follow-up.",
+    "legalNotice": "Legitimate licences only. We do not deal in pirated copies, key generators, or any way to bypass activation.",
+    "searchPlaceholder": "Search for software…",
+    "searchLabel": "Search",
+    "filterLabel": "Filter results",
+    "categoryLabel": "Category",
+    "licenseLabel": "Licence type",
+    "durationLabel": "Duration",
+    "availabilityLabel": "Availability",
+    "priceLabel": "Price (MRU)",
+    "priceMin": "From",
+    "priceMax": "To",
+    "sortLabel": "Sort",
+    "clearFilters": "Reset",
+    "allCategories": "All categories",
+    "anyLicense": "Any licence",
+    "anyDuration": "Any duration",
+    "categories": {
+      "engineering": "Engineering",
+      "design": "Design",
+      "architecture": "Architecture",
+      "programming": "Programming",
+      "video-editing": "Video editing",
+      "productivity": "Productivity",
+      "business": "Business",
+      "security": "Security"
+    },
+    "licenseTypes": {
+      "perpetual": "Perpetual",
+      "subscription": "Subscription"
+    },
+    "durations": {
+      "month": "Monthly",
+      "year": "Yearly",
+      "lifetime": "Lifetime"
+    },
+    "availability": {
+      "in-stock": "In stock",
+      "made-to-order": "Made to order",
+      "unavailable": "Unavailable"
+    },
+    "sort": {
+      "relevance": "Relevance",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low",
+      "name": "Name"
+    },
+    "viewDetails": "View details",
+    "buyNow": "Buy now",
+    "inquireWhatsapp": "Ask on WhatsApp",
+    "noResultsTitle": "No matching results",
+    "noResultsBody": "Try adjusting the filters or search, or contact us for software not listed.",
+    "featuresLabel": "Features",
+    "requirementsLabel": "Requirements",
+    "licenseInfoLabel": "Licence information",
+    "screenshotsLabel": "Screenshots",
+    "pricingLabel": "Pricing",
+    "faqLabel": "FAQ",
+    "version": "Version",
+    "backToSoftware": "All software"
+  }
+}
