@@ -7,7 +7,10 @@ import { cn } from "@/lib/cn";
  * edge, not from drop shadows — a shadow against #080808 renders as nothing.
  */
 const card = cva(
-  ["relative rounded-lg", "transition-colors duration-(--duration-normal) ease-(--ease-out-expo)"],
+  [
+    "relative rounded-lg",
+    "transition-colors duration-(--duration-normal) ease-(--ease-out-expo)",
+  ],
   {
     variants: {
       variant: {
@@ -27,16 +30,32 @@ const card = cva(
 
 export type CardProps = ComponentProps<"div"> & VariantProps<typeof card>;
 
-export function Card({ className, variant, interactive, padding, ...props }: CardProps) {
+export function Card({
+  className,
+  variant,
+  interactive,
+  padding,
+  ...props
+}: CardProps) {
   return (
-    <div className={cn(card({ variant, interactive, padding }), className)} {...props} />
+    <div
+      className={cn(card({ variant, interactive, padding }), className)}
+      {...props}
+    />
   );
 }
 
 export function CardTitle({ className, ...props }: ComponentProps<"h3">) {
-  return <h3 className={cn("text-xl font-semibold text-text-primary", className)} {...props} />;
+  return (
+    <h3
+      className={cn("text-xl font-semibold text-text-primary", className)}
+      {...props}
+    />
+  );
 }
 
 export function CardBody({ className, ...props }: ComponentProps<"p">) {
-  return <p className={cn("text-base text-text-muted", className)} {...props} />;
+  return (
+    <p className={cn("text-base text-text-muted", className)} {...props} />
+  );
 }

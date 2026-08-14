@@ -7,18 +7,21 @@ import { isLocale, localeDirection, locales } from "@/i18n/config";
 import { getDictionaryFor } from "@/i18n/dictionaries";
 import { portfolioItems } from "@/content/showcase";
 import { services } from "@/content/services";
-import { whatsappLink, whatsappMessages } from "@/content/site";
+import { pageMetadata } from "@/lib/seo";
+import { breadcrumbSchema } from "@/lib/structured-data";
 
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { WhatsAppButton } from "@/components/layout/whatsapp-button";
+import { WhatsAppFloatingButton } from "@/components/whatsapp/whatsapp-floating-button";
+import { WhatsAppServiceCTA } from "@/components/whatsapp/whatsapp-service-cta";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { Container } from "@/components/layout/container";
+import { Breadcrumbs } from "@/components/sections/breadcrumbs";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Section, SectionHeader } from "@/components/sections/section";
 import { AnimatedText } from "@/components/motion/animated-text";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
-import { MagneticButton } from "@/components/ui/magnetic-button";
 
 export async function generateStaticParams() {
   return locales.flatMap((locale) =>
@@ -38,11 +41,17 @@ export async function generateMetadata(
   const item = findItem(slug);
   if (!item) return {};
 
-  const dict = await getDictionaryFor(locale);
-  return { title: `${item.title} — ${dict.meta.siteName}`, description: item.caseStudy?.challenge };
+  return pageMetadata({
+    locale,
+    path: `/portfolio/${item.slug}`,
+    title: item.title,
+    description: item.caseStudy?.challenge ?? item.title,
+  });
 }
 
-export default async function CaseStudyPage(props: PageProps<"/[lang]/portfolio/[slug]">) {
+export default async function CaseStudyPage(
+  props: PageProps<"/[lang]/portfolio/[slug]">,
+) {
   const { lang: locale, slug } = await props.params;
   if (!isLocale(locale)) notFound();
 
@@ -50,12 +59,22 @@ export default async function CaseStudyPage(props: PageProps<"/[lang]/portfolio/
   if (!item) notFound();
 
   const dict = await getDictionaryFor(locale);
-  const relatedService = item.service ? services.find((s) => s.slug === item.service) : undefined;
+  const relatedService = item.service
+    ? services[locale].find((s) => s.slug === item.service)
+    : undefined;
   const Back = localeDirection[locale] === "rtl" ? ArrowRight : ArrowLeft;
   const caseStudyParts = item.caseStudy
     ? ([
-        ["challenge", dict.portfolio.caseStudy.challenge, item.caseStudy.challenge],
-        ["solution", dict.portfolio.caseStudy.solution, item.caseStudy.solution],
+        [
+          "challenge",
+          dict.portfolio.caseStudy.challenge,
+          item.caseStudy.challenge,
+        ],
+        [
+          "solution",
+          dict.portfolio.caseStudy.solution,
+          item.caseStudy.solution,
+        ],
         ["process", dict.portfolio.caseStudy.process, item.caseStudy.process],
         ["result", dict.portfolio.caseStudy.result, item.caseStudy.result],
       ] as const)
@@ -63,13 +82,28 @@ export default async function CaseStudyPage(props: PageProps<"/[lang]/portfolio/
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: dict.nav.home, path: `/${locale}` },
+          { name: dict.nav.portfolio, path: `/${locale}/portfolio` },
+          { name: item.title, path: `/${locale}/portfolio/${item.slug}` },
+        ])}
+      />
       <SmoothScroll />
       <Navbar locale={locale} dict={dict} />
 
       <main id="main">
         <section className="border-b border-border-subtle pt-14 pb-16 md:pt-20 md:pb-20">
           <Container>
-            <Reveal>
+            <Breadcrumbs
+              items={[
+                { label: dict.nav.home, href: `/${locale}` },
+                { label: dict.nav.portfolio, href: `/${locale}/portfolio` },
+                { label: item.title },
+              ]}
+            />
+
+            <Reveal className="mt-6">
               <Link
                 href={`/${locale}/portfolio`}
                 className="group inline-flex items-center gap-2 text-sm text-text-subtle transition-colors duration-(--duration-fast) hover:text-text-primary"
@@ -99,8 +133,16 @@ export default async function CaseStudyPage(props: PageProps<"/[lang]/portfolio/
             <Container width="wide">
               <RevealGroup className="grid gap-4 sm:grid-cols-2">
                 {item.caseStudy.gallery.map((src) => (
-                  <RevealItem key={src} className="relative aspect-4/3 overflow-hidden rounded-lg bg-surface-inset">
-                    <Image src={src} alt={item.title} fill className="object-cover" />
+                  <RevealItem
+                    key={src}
+                    className="relative aspect-4/3 overflow-hidden rounded-lg bg-surface-inset"
+                  >
+                    <Image
+                      src={src}
+                      alt={item.title}
+                      fill
+                      className="object-cover"
+                    />
                   </RevealItem>
                 ))}
               </RevealGroup>
@@ -135,22 +177,18 @@ export default async function CaseStudyPage(props: PageProps<"/[lang]/portfolio/
               body={dict.services.ctaBody}
             />
             <div className="mt-9">
-              <MagneticButton asChild size="lg">
-                <a
-                  href={whatsappLink(whatsappMessages.service(item.title))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {dict.cta.whatsapp}
-                </a>
-              </MagneticButton>
+              <WhatsAppServiceCTA
+                locale={locale}
+                serviceName={item.title}
+                label={dict.cta.whatsapp}
+              />
             </div>
           </Container>
         </section>
       </main>
 
       <Footer locale={locale} dict={dict} />
-      <WhatsAppButton label={dict.cta.whatsapp} />
+      <WhatsAppFloatingButton label={dict.cta.whatsapp} locale={locale} />
     </>
   );
 }

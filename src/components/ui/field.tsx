@@ -52,7 +52,10 @@ export function Field({
   return (
     <Ctx.Provider value={{ controlId, describedBy, invalid: Boolean(error) }}>
       <div className={cn("flex flex-col gap-2", className)}>
-        <label htmlFor={controlId} className="text-sm font-medium text-text-primary">
+        <label
+          htmlFor={controlId}
+          className="text-sm font-medium text-text-primary"
+        >
           {label}
           {required && (
             <span className="ms-1 text-status-danger" aria-hidden="true">

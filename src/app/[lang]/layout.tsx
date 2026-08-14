@@ -4,12 +4,8 @@ import { notFound } from "next/navigation";
 import { Providers } from "@/components/layout/providers";
 import { getDictionaryFor } from "@/i18n/dictionaries";
 import { fontVariables } from "@/lib/fonts";
-import {
-  isLocale,
-  localeDirection,
-  localeTag,
-  locales,
-} from "@/i18n/config";
+import { siteUrl } from "@/lib/seo";
+import { isLocale, localeDirection, localeTag, locales } from "@/i18n/config";
 import "../globals.css";
 
 /**
@@ -22,7 +18,14 @@ export async function generateStaticParams() {
   return locales.map((locale) => ({ lang: locale }));
 }
 
+/**
+ * Fallback only — every route overrides this via `pageMetadata()`
+ * (`src/lib/seo.ts`). `metadataBase` is set here once so every page's
+ * relative OpenGraph/canonical URLs resolve to an absolute one without
+ * repeating `NEXT_PUBLIC_SITE_URL` per route.
+ */
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "MAURIGRAMME",
   description: "MAURIGRAMME digital platform.",
 };

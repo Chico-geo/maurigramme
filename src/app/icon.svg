@@ -1,11 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <!-- Placeholder mark until a real logo is supplied (ADR-009). Angular M,
-       mitred joins, no curves — dune geometry rather than a soft monogram. -->
-  <rect width="32" height="32" rx="6" fill="#080808"/>
-  <path d="M8 24.5V9l8 8.6L24 9v15.5"
-        fill="none"
-        stroke="#C8A878"
-        stroke-width="3.2"
-        stroke-linejoin="miter"
-        stroke-miterlimit="8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="32" height="32">
+  <!-- The real mark, from the supplied brand sheet (supersedes the placeholder
+       under ADR-009). Emerald ground rather than obsidian: at 16px the deep
+       emerald stroke would disappear into a near-black tile, so the tile takes
+       the emerald and the left stroke takes cream. Geometry is M_LEFT /
+       M_RIGHT / M_DIAMOND from src/components/brand/m-contour.ts — keep in
+       step if those change. -->
+  <rect width="100" height="100" rx="22" fill="#0F6B4F"/>
+  <!-- Mark bbox is x 16..84, y 22..88, so its centre is (50, 55); this maps
+       that centre onto the tile's centre and insets it to ~72%. -->
+  <g transform="translate(50 50) scale(0.72) translate(-50 -55)">
+    <path d="M16 88 L16 30 L24 22 L29 22 L50 54 L50 70 L45 70 L28 44 L28 88 Z" fill="#FAF8F4"/>
+    <path d="M50 54 L71 22 L76 22 L84 30 L84 88 L72 88 L72 44 L55 70 L50 70 Z" fill="#D4AF6A"/>
+    <path d="M50 71 L56.5 77.5 L50 84 L43.5 77.5 Z" fill="#18AB79"/>
+  </g>
 </svg>

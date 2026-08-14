@@ -1,17 +1,19 @@
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Service } from "@/content/services";
-import { whatsappLink, whatsappMessages } from "@/content/site";
 import { Container } from "@/components/layout/container";
 import { AnimatedText } from "@/components/motion/animated-text";
 import { Reveal } from "@/components/motion/reveal";
-import { MagneticButton } from "@/components/ui/magnetic-button";
+import { WhatsAppServiceCTA } from "@/components/whatsapp/whatsapp-service-cta";
+import type { Locale } from "@/i18n/config";
 
 export function ServiceCta({
   service,
   dict,
+  locale,
 }: {
   service: Service;
   dict: Dictionary;
+  locale: Locale;
 }) {
   return (
     <section className="border-t border-border-subtle py-20 md:py-28">
@@ -29,15 +31,12 @@ export function ServiceCta({
         </Reveal>
 
         <Reveal delay={0.25}>
-          <MagneticButton asChild size="lg" className="mt-9">
-            <a
-              href={whatsappLink(whatsappMessages.service(service.title))}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {dict.cta.whatsapp}
-            </a>
-          </MagneticButton>
+          <WhatsAppServiceCTA
+            locale={locale}
+            serviceName={service.title}
+            label={dict.cta.whatsapp}
+            className="mt-9"
+          />
         </Reveal>
       </Container>
     </section>

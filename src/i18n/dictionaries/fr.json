@@ -12,6 +12,14 @@
     "menu": "Menu",
     "changeLanguage": "Changer de langue"
   },
+  "states": {
+    "loadingLabel": "Chargement",
+    "notFoundCode": "404",
+    "notFoundTitle": "Aucune page à cette adresse",
+    "notFoundBody": "Le lien a peut-être changé, ou la page a été supprimée. Revenez à l'accueil ou parcourez nos services.",
+    "notFoundHome": "Retour à l'accueil",
+    "notFoundServices": "Voir les services"
+  },
   "nav": {
     "home": "Accueil",
     "services": "Services",
@@ -231,7 +239,8 @@
       "tooShort": "Le texte est trop court",
       "fileTooLarge": "Le fichier dépasse 10 Mo",
       "fileType": "Type de fichier non pris en charge",
-      "generic": "Impossible d'envoyer la demande. Réessayez ou contactez-nous sur WhatsApp."
+      "generic": "Impossible d'envoyer la demande. Réessayez ou contactez-nous sur WhatsApp.",
+      "tooManyAttempts": "Trop de demandes depuis cette connexion. Réessayez dans quelques minutes."
     },
     "success": {
       "title": "Votre demande est prête à être envoyée",
@@ -248,6 +257,7 @@
     "signIn": "Se connecter",
     "signingIn": "Vérification…",
     "invalidCredentials": "E-mail ou mot de passe incorrect",
+    "tooManyAttempts": "Trop de tentatives. Veuillez réessayer dans quelques minutes.",
     "signOut": "Se déconnecter"
   },
   "admin": {
@@ -347,7 +357,16 @@
         "REVIEW": "En révision",
         "COMPLETED": "Terminée",
         "CANCELLED": "Annulée"
-      }
+      },
+      "paymentStatuses": {
+        "PENDING": "En attente",
+        "PROCESSING": "En traitement",
+        "PAID": "Payé",
+        "FAILED": "Échoué",
+        "REFUNDED": "Remboursé"
+      },
+      "confirmPayment": "Confirmer le paiement",
+      "failPayment": "Marquer comme échoué"
     },
     "customers": {
       "title": "Clients",

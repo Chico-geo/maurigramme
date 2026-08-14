@@ -89,7 +89,7 @@ async function main() {
     },
   });
 
-  for (const [i, service] of services.entries()) {
+  for (const [i, service] of services.ar.entries()) {
     await prisma.service.upsert({
       where: { slug: service.slug },
       update: {},
@@ -126,7 +126,7 @@ async function main() {
     });
   }
 
-  for (const item of faq) {
+  for (const item of faq.ar) {
     const existing = await prisma.fAQ.findFirst({ where: { question: item.question } });
     if (!existing) {
       await prisma.fAQ.create({ data: { question: item.question, answer: item.answer } });
@@ -161,7 +161,7 @@ async function main() {
         ],
       },
       payments: {
-        create: [{ provider: "BANK_TRANSFER", status: "CONFIRMED", amount: 250_000 }],
+        create: [{ provider: "BANK_TRANSFER", status: "PAID", amount: 250_000 }],
       },
     },
   });

@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { Menu } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { DrawerContent, DrawerClose, DrawerRoot, DrawerTrigger } from "@/components/ui/drawer";
+import {
+  DrawerContent,
+  DrawerClose,
+  DrawerRoot,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import { IconButton } from "@/components/ui/icon-button";
 import { Button } from "@/components/ui/button";
 

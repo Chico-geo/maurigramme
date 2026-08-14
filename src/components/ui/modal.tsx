@@ -15,7 +15,10 @@ export const ModalRoot = D.Root;
 export const ModalTrigger = D.Trigger;
 export const ModalClose = D.Close;
 
-export function ModalOverlay({ className, ...props }: ComponentProps<typeof D.Overlay>) {
+export function ModalOverlay({
+  className,
+  ...props
+}: ComponentProps<typeof D.Overlay>) {
   return (
     <D.Overlay
       className={cn(
@@ -57,7 +60,9 @@ export function ModalContent({
         {...props}
       >
         <div className="flex items-start justify-between gap-4">
-          <D.Title className="text-2xl font-semibold text-text-primary">{title}</D.Title>
+          <D.Title className="text-2xl font-semibold text-text-primary">
+            {title}
+          </D.Title>
           <D.Close asChild>
             <IconButton label={closeLabel} size="sm" className="-me-1 -mt-1">
               <X aria-hidden="true" />

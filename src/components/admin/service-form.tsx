@@ -2,8 +2,16 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { upsertServiceAction, type ServiceFormState } from "@/lib/admin/service-actions";
-import { ModalRoot, ModalTrigger, ModalContent, ModalClose } from "@/components/ui/modal";
+import {
+  upsertServiceAction,
+  type ServiceFormState,
+} from "@/lib/admin/service-actions";
+import {
+  ModalRoot,
+  ModalTrigger,
+  ModalContent,
+  ModalClose,
+} from "@/components/ui/modal";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -55,7 +63,12 @@ export function ServiceForm({
       >
         <form action={formAction} className="space-y-4">
           <Field label={dict.admin.services.slug} required>
-            <Input name="slug" defaultValue={service?.slug} pattern="[a-z0-9](-?[a-z0-9])*" required />
+            <Input
+              name="slug"
+              defaultValue={service?.slug}
+              pattern="[a-z0-9](-?[a-z0-9])*"
+              required
+            />
           </Field>
           <Field label={dict.admin.services.serviceTitle} required>
             <Input name="title" defaultValue={service?.title} required />
@@ -64,10 +77,20 @@ export function ServiceForm({
             <Input name="icon" defaultValue={service?.icon} required />
           </Field>
           <Field label={dict.admin.services.summary} required>
-            <Textarea name="summary" defaultValue={service?.summary} rows={3} required />
+            <Textarea
+              name="summary"
+              defaultValue={service?.summary}
+              rows={3}
+              required
+            />
           </Field>
           <Field label={dict.admin.services.deliverables} required>
-            <Textarea name="deliverables" defaultValue={deliverables} rows={4} required />
+            <Textarea
+              name="deliverables"
+              defaultValue={deliverables}
+              rows={4}
+              required
+            />
           </Field>
 
           <label className="flex items-center gap-2.5 text-sm text-text-primary">
@@ -94,7 +117,12 @@ export function ServiceForm({
             </ModalClose>
             {/* Invisible — exists only so the success effect above can
                 trigger Radix's own close handling via a real click. */}
-            <ModalClose ref={closeRef} className="hidden" tabIndex={-1} aria-hidden="true" />
+            <ModalClose
+              ref={closeRef}
+              className="hidden"
+              tabIndex={-1}
+              aria-hidden="true"
+            />
             <Button type="submit" disabled={isPending}>
               {isPending ? dict.admin.actions.saving : dict.admin.actions.save}
             </Button>

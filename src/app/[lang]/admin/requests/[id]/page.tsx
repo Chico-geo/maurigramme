@@ -59,7 +59,9 @@ export default async function AdminRequestDetailPage(
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold">{request.fullName}</h1>
-        <Badge variant="technical">{dict.admin.requests.statuses[request.status]}</Badge>
+        <Badge variant="technical">
+          {dict.admin.requests.statuses[request.status]}
+        </Badge>
       </div>
 
       <Card variant="outlined" padding="md">
@@ -78,20 +80,32 @@ export default async function AdminRequestDetailPage(
           </div>
           <div>
             <dt className="text-text-subtle">{dict.request.fields.budget}</dt>
-            <dd>{dict.request.budgetRanges[request.budget as keyof typeof dict.request.budgetRanges] ?? request.budget}</dd>
+            <dd>
+              {dict.request.budgetRanges[
+                request.budget as keyof typeof dict.request.budgetRanges
+              ] ?? request.budget}
+            </dd>
           </div>
         </dl>
         <div className="mt-4 border-t border-border-subtle pt-4">
-          <dt className="text-sm text-text-subtle">{dict.request.fields.description}</dt>
-          <dd className="mt-1 text-sm text-text-primary">{request.description}</dd>
+          <dt className="text-sm text-text-subtle">
+            {dict.request.fields.description}
+          </dt>
+          <dd className="mt-1 text-sm text-text-primary">
+            {request.description}
+          </dd>
         </div>
         {request.file && (
-          <p className="mt-4 text-sm text-text-muted">📎 {request.file.originalName}</p>
+          <p className="mt-4 text-sm text-text-muted">
+            📎 {request.file.originalName}
+          </p>
         )}
       </Card>
 
       <Card variant="outlined" padding="md">
-        <h2 className="text-sm font-medium text-text-subtle">{dict.admin.requests.status}</h2>
+        <h2 className="text-sm font-medium text-text-subtle">
+          {dict.admin.requests.status}
+        </h2>
         <div className="mt-3 flex flex-wrap gap-3">
           <form action={acceptRequestAction.bind(null, request.id)}>
             <Button type="submit" variant="technical" size="sm">
@@ -112,7 +126,10 @@ export default async function AdminRequestDetailPage(
           </form>
         </div>
 
-        <form action={updateRequestStatusAction.bind(null, request.id)} className="mt-4 flex items-end gap-3">
+        <form
+          action={updateRequestStatusAction.bind(null, request.id)}
+          className="mt-4 flex items-end gap-3"
+        >
           <Field label={dict.admin.orders.updateStatus} className="w-56">
             <NativeSelect name="status" defaultValue={request.status}>
               {requestStatuses.map((s) => (
@@ -129,9 +146,16 @@ export default async function AdminRequestDetailPage(
       </Card>
 
       <Card variant="outlined" padding="md">
-        <form action={updateRequestNotesAction.bind(null, request.id)} className="space-y-3">
+        <form
+          action={updateRequestNotesAction.bind(null, request.id)}
+          className="space-y-3"
+        >
           <Field label={dict.admin.requests.addNote}>
-            <Textarea name="notes" defaultValue={request.notes ?? ""} rows={4} />
+            <Textarea
+              name="notes"
+              defaultValue={request.notes ?? ""}
+              rows={4}
+            />
           </Field>
           <Button type="submit" size="sm">
             {dict.admin.actions.save}

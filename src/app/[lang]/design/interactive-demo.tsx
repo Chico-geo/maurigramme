@@ -8,11 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { IconButton } from "@/components/ui/icon-button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useToast } from "@/components/ui/toast";
-import {
-  ModalContent,
-  ModalRoot,
-  ModalTrigger,
-} from "@/components/ui/modal";
+import { ModalContent, ModalRoot, ModalTrigger } from "@/components/ui/modal";
 import {
   DrawerContent,
   DrawerRoot,
@@ -43,8 +39,8 @@ export function InteractiveDemo({ closeLabel }: { closeLabel: string }) {
             closeLabel={closeLabel}
           >
             <p className="text-base text-text-muted">
-              Body content sits on `surface-overlay` so it separates from the page
-              behind it without a shadow doing the work.
+              Body content sits on `surface-overlay` so it separates from the
+              page behind it without a shadow doing the work.
             </p>
           </ModalContent>
         </ModalRoot>
@@ -69,10 +65,16 @@ export function InteractiveDemo({ closeLabel }: { closeLabel: string }) {
           </DrawerContent>
         </DrawerRoot>
 
-        <Button variant="technical" onClick={() => toast("success", "Saved successfully.")}>
+        <Button
+          variant="technical"
+          onClick={() => toast("success", "Saved successfully.")}
+        >
           Success toast
         </Button>
-        <Button variant="ghost" onClick={() => toast("danger", "Something went wrong.")}>
+        <Button
+          variant="ghost"
+          onClick={() => toast("danger", "Something went wrong.")}
+        >
           Danger toast
         </Button>
 
@@ -84,7 +86,11 @@ export function InteractiveDemo({ closeLabel }: { closeLabel: string }) {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Field label="Full name" helper="As it should appear on the invoice." required>
+        <Field
+          label="Full name"
+          helper="As it should appear on the invoice."
+          required
+        >
           <Input placeholder="Type here" />
         </Field>
 

@@ -7,7 +7,14 @@ import { listRequestsAdmin } from "@/lib/services/request-catalog";
 import { requestStatuses } from "@/lib/schemas/project-request";
 
 import { Pagination } from "@/components/admin/pagination";
-import { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@/components/ui/table";
+import {
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableHeaderCell,
+  TableCell,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Field } from "@/components/ui/field";
@@ -29,14 +36,17 @@ const statusBadge = {
   CLOSED: "neutral",
 } as const;
 
-export default async function AdminRequestsPage(props: PageProps<"/[lang]/admin/requests">) {
+export default async function AdminRequestsPage(
+  props: PageProps<"/[lang]/admin/requests">,
+) {
   const { lang: locale } = await props.params;
   if (!isLocale(locale)) notFound();
   const dict = await getDictionaryFor(locale);
 
   const sp = await props.searchParams;
   const status = typeof sp.status === "string" ? sp.status : undefined;
-  const page = typeof sp.page === "string" ? Math.max(1, Number(sp.page) || 1) : 1;
+  const page =
+    typeof sp.page === "string" ? Math.max(1, Number(sp.page) || 1) : 1;
 
   const { items, totalPages } = await listRequestsAdmin({ status, page });
   const basePath = `/${locale}/admin/requests`;
@@ -73,7 +83,10 @@ export default async function AdminRequestsPage(props: PageProps<"/[lang]/admin/
         <TableBody>
           {items.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={4} className="py-10 text-center text-text-subtle">
+              <TableCell
+                colSpan={4}
+                className="py-10 text-center text-text-subtle"
+              >
                 {dict.admin.actions.noResults}
               </TableCell>
             </TableRow>
@@ -88,9 +101,13 @@ export default async function AdminRequestsPage(props: PageProps<"/[lang]/admin/
                     {request.fullName}
                   </Link>
                 </TableCell>
-                <TableCell className="text-text-muted">{request.service?.title ?? "—"}</TableCell>
+                <TableCell className="text-text-muted">
+                  {request.service?.title ?? "—"}
+                </TableCell>
                 <TableCell>
-                  <Badge variant={statusBadge[request.status]}>{dict.admin.requests.statuses[request.status]}</Badge>
+                  <Badge variant={statusBadge[request.status]}>
+                    {dict.admin.requests.statuses[request.status]}
+                  </Badge>
                 </TableCell>
                 <TableCell className="text-text-muted">
                   {new Intl.DateTimeFormat(locale).format(request.createdAt)}
@@ -104,7 +121,9 @@ export default async function AdminRequestsPage(props: PageProps<"/[lang]/admin/
       <Pagination
         page={page}
         totalPages={totalPages}
-        buildHref={(p) => `${basePath}?${new URLSearchParams({ ...(status ? { status } : {}), page: String(p) })}`}
+        buildHref={(p) =>
+          `${basePath}?${new URLSearchParams({ ...(status ? { status } : {}), page: String(p) })}`
+        }
         previousLabel={dict.admin.actions.previous}
         nextLabel={dict.admin.actions.next}
         pageOfLabel={dict.admin.actions.pageOf}

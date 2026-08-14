@@ -7,9 +7,15 @@ import { cn } from "@/lib/cn";
 
 export const AccordionRoot = A.Root;
 
-export function AccordionItem({ className, ...props }: ComponentProps<typeof A.Item>) {
+export function AccordionItem({
+  className,
+  ...props
+}: ComponentProps<typeof A.Item>) {
   return (
-    <A.Item className={cn("border-b border-border-subtle", className)} {...props} />
+    <A.Item
+      className={cn("border-b border-border-subtle", className)}
+      {...props}
+    />
   );
 }
 
@@ -59,7 +65,9 @@ export function AccordionContent({
       )}
       {...props}
     >
-      <div className={cn("pb-5 text-base text-text-muted", className)}>{children}</div>
+      <div className={cn("pb-5 text-base text-text-muted", className)}>
+        {children}
+      </div>
     </A.Content>
   );
 }

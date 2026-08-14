@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import {
   requestSchema,
   validateFileContents,
@@ -11,6 +12,8 @@ import {
 } from "@/lib/validate-request";
 import { prisma } from "@/lib/prisma";
 import { storage } from "@/lib/storage";
+import { notify } from "@/lib/notifications";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export type RequestActionState =
   | { status: "idle" }
@@ -19,7 +22,15 @@ export type RequestActionState =
       fieldErrors: Partial<Record<keyof RequestInput, RequestErrorKey>>;
       fileError?: FileValidationError;
     }
+  | { status: "rate_limited" }
   | { status: "success"; data: RequestInput; fileName: string | null };
+
+// A public, unauthenticated endpoint that accepts up to a 10 MB upload is an
+// obvious abuse target (spam submissions, disk-fill via repeated uploads) —
+// CLAUDE.md §10/security-audit.md. Generous enough that a real visitor
+// retrying a validation error never trips it.
+const MAX_ATTEMPTS = 8;
+const WINDOW_MS = 10 * 60 * 1000;
 
 /**
  * Validation is the real security boundary (CLAUDE.md §10: never trust
@@ -38,6 +49,11 @@ export async function submitProjectRequest(
   _prev: RequestActionState,
   formData: FormData,
 ): Promise<RequestActionState> {
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!checkRateLimit(`request:ip:${ip}`, MAX_ATTEMPTS, WINDOW_MS)) {
+    return { status: "rate_limited" };
+  }
+
   const raw = {
     fullName: formData.get("fullName"),
     email: formData.get("email"),
@@ -99,7 +115,7 @@ export async function submitProjectRequest(
       fileId = fileRow.id;
     }
 
-    await prisma.projectRequest.create({
+    const request = await prisma.projectRequest.create({
       data: {
         fullName: parsed.data.fullName,
         email: parsed.data.email,
@@ -112,6 +128,7 @@ export async function submitProjectRequest(
         fileId,
       },
     });
+    await notify("PROJECT_REQUEST", { requestId: request.id });
   } catch (err) {
     // Persistence is additive (see doc comment above) — log and continue
     // to the WhatsApp handoff rather than failing a validated submission.

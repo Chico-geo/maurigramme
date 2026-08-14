@@ -38,7 +38,7 @@ export function ServicesGrid({
         "grid gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle sm:grid-cols-2 lg:grid-cols-3"
       }
     >
-      {services.map(({ slug, icon, title, summary, deliverables }) => {
+      {services[locale].map(({ slug, icon, title, summary, deliverables }) => {
         const Icon = serviceIcons[icon];
         return (
           <RevealItem key={slug} className="bg-surface-base">

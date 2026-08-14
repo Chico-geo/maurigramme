@@ -16,7 +16,10 @@ export function ProductDetails({
       <RevealGroup className="grid gap-10 lg:grid-cols-3">
         <RevealItem>
           <h2 className="flex items-center gap-2.5 text-2xs font-medium uppercase tracking-[0.18em] text-text-subtle">
-            <Check aria-hidden="true" className="size-4 text-accent-technical" />
+            <Check
+              aria-hidden="true"
+              className="size-4 text-accent-technical"
+            />
             {dict.software.featuresLabel}
           </h2>
           <ul className="mt-5 space-y-3">
@@ -44,7 +47,10 @@ export function ProductDetails({
 
         <RevealItem>
           <h2 className="flex items-center gap-2.5 text-2xs font-medium uppercase tracking-[0.18em] text-text-subtle">
-            <ShieldCheck aria-hidden="true" className="size-4 text-accent-technical" />
+            <ShieldCheck
+              aria-hidden="true"
+              className="size-4 text-accent-technical"
+            />
             {dict.software.licenseInfoLabel}
           </h2>
           <dl className="mt-5 space-y-3 text-base">

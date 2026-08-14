@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionaryFor } from "@/i18n/dictionaries";
-import { listPortfolioAdmin, listPortfolioCategories } from "@/lib/services/portfolio-catalog";
+import {
+  listPortfolioAdmin,
+  listPortfolioCategories,
+} from "@/lib/services/portfolio-catalog";
 import { deletePortfolioAction } from "@/lib/admin/portfolio-actions";
 
 import { SearchBox } from "@/components/admin/search-box";
@@ -10,7 +13,14 @@ import { Pagination } from "@/components/admin/pagination";
 import { PortfolioForm } from "@/components/admin/portfolio-form";
 import { CreateTrigger, EditTrigger } from "@/components/admin/triggers";
 import { ConfirmDeleteButton } from "@/components/admin/confirm-delete-button";
-import { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@/components/ui/table";
+import {
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableHeaderCell,
+  TableCell,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 
 export async function generateMetadata(
@@ -31,7 +41,8 @@ export default async function AdminPortfolioPage(
 
   const sp = await props.searchParams;
   const q = typeof sp.q === "string" ? sp.q : undefined;
-  const page = typeof sp.page === "string" ? Math.max(1, Number(sp.page) || 1) : 1;
+  const page =
+    typeof sp.page === "string" ? Math.max(1, Number(sp.page) || 1) : 1;
 
   const [{ items, totalPages }, categories] = await Promise.all([
     listPortfolioAdmin({ q, page }),
@@ -50,12 +61,18 @@ export default async function AdminPortfolioPage(
         />
       </div>
 
-      <SearchBox action={basePath} defaultValue={q} placeholder={dict.admin.actions.search} />
+      <SearchBox
+        action={basePath}
+        defaultValue={q}
+        placeholder={dict.admin.actions.search}
+      />
 
       <Table>
         <TableHead>
           <TableRow>
-            <TableHeaderCell>{dict.admin.portfolio.projectTitle}</TableHeaderCell>
+            <TableHeaderCell>
+              {dict.admin.portfolio.projectTitle}
+            </TableHeaderCell>
             <TableHeaderCell>{dict.admin.portfolio.category}</TableHeaderCell>
             <TableHeaderCell>{dict.admin.portfolio.span}</TableHeaderCell>
             <TableHeaderCell>{dict.admin.actions.published}</TableHeaderCell>
@@ -65,7 +82,10 @@ export default async function AdminPortfolioPage(
         <TableBody>
           {items.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={5} className="py-10 text-center text-text-subtle">
+              <TableCell
+                colSpan={5}
+                className="py-10 text-center text-text-subtle"
+              >
                 {dict.admin.actions.noResults}
               </TableCell>
             </TableRow>
@@ -73,11 +93,17 @@ export default async function AdminPortfolioPage(
             items.map((project) => (
               <TableRow key={project.id}>
                 <TableCell className="font-medium">{project.title}</TableCell>
-                <TableCell className="text-text-muted">{project.category.name}</TableCell>
-                <TableCell className="text-text-muted">{project.span}</TableCell>
+                <TableCell className="text-text-muted">
+                  {project.category.name}
+                </TableCell>
+                <TableCell className="text-text-muted">
+                  {project.span}
+                </TableCell>
                 <TableCell>
                   <Badge variant={project.published ? "success" : "neutral"}>
-                    {project.published ? dict.admin.actions.published : dict.admin.actions.unpublished}
+                    {project.published
+                      ? dict.admin.actions.published
+                      : dict.admin.actions.unpublished}
                   </Badge>
                 </TableCell>
                 <TableCell>
@@ -104,7 +130,9 @@ export default async function AdminPortfolioPage(
       <Pagination
         page={page}
         totalPages={totalPages}
-        buildHref={(p) => `${basePath}?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p) })}`}
+        buildHref={(p) =>
+          `${basePath}?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p) })}`
+        }
         previousLabel={dict.admin.actions.previous}
         nextLabel={dict.admin.actions.next}
         pageOfLabel={dict.admin.actions.pageOf}

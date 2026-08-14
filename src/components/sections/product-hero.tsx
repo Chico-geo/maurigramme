@@ -5,14 +5,12 @@ import type { Locale } from "@/i18n/config";
 import { localeDirection } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { SoftwareProduct } from "@/content/software";
-import { whatsappLink, whatsappMessages } from "@/content/site";
 import { formatPrice } from "@/lib/format-price";
 import { Container } from "@/components/layout/container";
 import { AnimatedText, SectionLabel } from "@/components/motion/animated-text";
 import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { MagneticButton } from "@/components/ui/magnetic-button";
+import { WhatsAppButton } from "@/components/whatsapp/whatsapp-button";
 
 const availabilityVariant = {
   "in-stock": "success",
@@ -49,11 +47,18 @@ export function ProductHero({
 
         <div className="mt-8 flex items-start gap-5">
           <div className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-surface-inset">
-            <Image src={product.logo} alt="" fill className="object-contain p-2.5" />
+            <Image
+              src={product.logo}
+              alt=""
+              fill
+              className="object-contain p-2.5"
+            />
           </div>
           <div>
             <Reveal>
-              <SectionLabel>{dict.software.categories[product.category]}</SectionLabel>
+              <SectionLabel>
+                {dict.software.categories[product.category]}
+              </SectionLabel>
             </Reveal>
             <AnimatedText
               text={product.name}
@@ -70,11 +75,15 @@ export function ProductHero({
           <Badge variant="neutral">
             {dict.software.version} {product.version}
           </Badge>
-          <Badge variant="neutral">{dict.software.licenseTypes[product.licenseType]}</Badge>
+          <Badge variant="neutral">
+            {dict.software.licenseTypes[product.licenseType]}
+          </Badge>
         </Reveal>
 
         <Reveal delay={0.2}>
-          <p className="mt-6 max-w-2xl text-lg text-text-muted">{product.overview}</p>
+          <p className="mt-6 max-w-2xl text-lg text-text-muted">
+            {product.overview}
+          </p>
         </Reveal>
 
         <Reveal delay={0.3}>
@@ -84,25 +93,23 @@ export function ProductHero({
             </p>
 
             {product.availability === "in-stock" ? (
-              <MagneticButton asChild size="lg">
-                <a
-                  href={whatsappLink(whatsappMessages.softwarePurchase(product.name))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {dict.software.buyNow}
-                </a>
-              </MagneticButton>
+              <WhatsAppButton
+                locale={locale}
+                context={{ type: "softwarePurchase", name: product.name }}
+                size="lg"
+                magnetic
+              >
+                {dict.software.buyNow}
+              </WhatsAppButton>
             ) : (
-              <Button asChild size="lg" variant="technical">
-                <a
-                  href={whatsappLink(whatsappMessages.softwareInquiry(product.name))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {dict.software.inquireWhatsapp}
-                </a>
-              </Button>
+              <WhatsAppButton
+                locale={locale}
+                context={{ type: "softwareInquiry", name: product.name }}
+                size="lg"
+                variant="technical"
+              >
+                {dict.software.inquireWhatsapp}
+              </WhatsAppButton>
             )}
           </div>
         </Reveal>

@@ -2,8 +2,16 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { upsertSoftwareAction, type SoftwareFormState } from "@/lib/admin/software-actions";
-import { ModalRoot, ModalTrigger, ModalContent, ModalClose } from "@/components/ui/modal";
+import {
+  upsertSoftwareAction,
+  type SoftwareFormState,
+} from "@/lib/admin/software-actions";
+import {
+  ModalRoot,
+  ModalTrigger,
+  ModalContent,
+  ModalClose,
+} from "@/components/ui/modal";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -71,10 +79,19 @@ export function SoftwareForm({
             <Input name="name" defaultValue={product?.name} required />
           </Field>
           <Field label={dict.admin.services.slug} required>
-            <Input name="slug" defaultValue={product?.slug} pattern="[a-z0-9](-?[a-z0-9])*" required />
+            <Input
+              name="slug"
+              defaultValue={product?.slug}
+              pattern="[a-z0-9](-?[a-z0-9])*"
+              required
+            />
           </Field>
           <Field label={dict.admin.portfolio.category} required>
-            <NativeSelect name="categoryId" defaultValue={product?.categoryId ?? ""} required>
+            <NativeSelect
+              name="categoryId"
+              defaultValue={product?.categoryId ?? ""}
+              required
+            >
               <option value="" disabled>
                 {dict.admin.portfolio.category}
               </option>
@@ -86,26 +103,50 @@ export function SoftwareForm({
             </NativeSelect>
           </Field>
           <Field label="Logo path" required>
-            <Input name="logo" defaultValue={product?.logo ?? "/software/placeholder.svg"} required />
+            <Input
+              name="logo"
+              defaultValue={product?.logo ?? "/software/placeholder.svg"}
+              required
+            />
           </Field>
           <Field label={dict.admin.software.version} required>
             <Input name="version" defaultValue={product?.version} required />
           </Field>
           <div className="grid grid-cols-2 gap-4">
             <Field label={dict.admin.software.licenseType} required>
-              <NativeSelect name="licenseType" defaultValue={product?.licenseType ?? "PERPETUAL"} required>
+              <NativeSelect
+                name="licenseType"
+                defaultValue={product?.licenseType ?? "PERPETUAL"}
+                required
+              >
                 {licenseTypes.map((t) => (
                   <option key={t} value={t}>
-                    {dict.software.licenseTypes[t === "PERPETUAL" ? "perpetual" : "subscription"]}
+                    {
+                      dict.software.licenseTypes[
+                        t === "PERPETUAL" ? "perpetual" : "subscription"
+                      ]
+                    }
                   </option>
                 ))}
               </NativeSelect>
             </Field>
             <Field label={dict.admin.software.duration} required>
-              <NativeSelect name="duration" defaultValue={product?.duration ?? "YEAR"} required>
+              <NativeSelect
+                name="duration"
+                defaultValue={product?.duration ?? "YEAR"}
+                required
+              >
                 {durations.map((d) => (
                   <option key={d} value={d}>
-                    {dict.software.durations[d === "MONTH" ? "month" : d === "YEAR" ? "year" : "lifetime"]}
+                    {
+                      dict.software.durations[
+                        d === "MONTH"
+                          ? "month"
+                          : d === "YEAR"
+                            ? "year"
+                            : "lifetime"
+                      ]
+                    }
                   </option>
                 ))}
               </NativeSelect>
@@ -113,29 +154,63 @@ export function SoftwareForm({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <Field label={dict.admin.software.price} required>
-              <Input name="price" type="number" defaultValue={product?.price ?? 0} required />
+              <Input
+                name="price"
+                type="number"
+                defaultValue={product?.price ?? 0}
+                required
+              />
             </Field>
             <Field label={dict.admin.software.availability} required>
-              <NativeSelect name="availability" defaultValue={product?.availability ?? "UNAVAILABLE"} required>
+              <NativeSelect
+                name="availability"
+                defaultValue={product?.availability ?? "UNAVAILABLE"}
+                required
+              >
                 {availabilities.map((a) => (
                   <option key={a} value={a}>
-                    {dict.software.availability[a === "IN_STOCK" ? "in-stock" : a === "MADE_TO_ORDER" ? "made-to-order" : "unavailable"]}
+                    {
+                      dict.software.availability[
+                        a === "IN_STOCK"
+                          ? "in-stock"
+                          : a === "MADE_TO_ORDER"
+                            ? "made-to-order"
+                            : "unavailable"
+                      ]
+                    }
                   </option>
                 ))}
               </NativeSelect>
             </Field>
           </div>
           <Field label={dict.admin.software.overview} required>
-            <Textarea name="overview" defaultValue={product?.overview} rows={3} required />
+            <Textarea
+              name="overview"
+              defaultValue={product?.overview}
+              rows={3}
+              required
+            />
           </Field>
           <Field label={dict.services.featuresLabel}>
-            <Textarea name="features" defaultValue={toLines(product?.features)} rows={3} />
+            <Textarea
+              name="features"
+              defaultValue={toLines(product?.features)}
+              rows={3}
+            />
           </Field>
           <Field label={dict.software.requirementsLabel}>
-            <Textarea name="requirements" defaultValue={toLines(product?.requirements)} rows={3} />
+            <Textarea
+              name="requirements"
+              defaultValue={toLines(product?.requirements)}
+              rows={3}
+            />
           </Field>
           <Field label={dict.software.screenshotsLabel}>
-            <Textarea name="screenshots" defaultValue={toLines(product?.screenshots)} rows={2} />
+            <Textarea
+              name="screenshots"
+              defaultValue={toLines(product?.screenshots)}
+              rows={2}
+            />
           </Field>
 
           <label className="flex items-center gap-2.5 text-sm text-text-primary">
@@ -160,7 +235,12 @@ export function SoftwareForm({
                 {dict.admin.actions.cancel}
               </Button>
             </ModalClose>
-            <ModalClose ref={closeRef} className="hidden" tabIndex={-1} aria-hidden="true" />
+            <ModalClose
+              ref={closeRef}
+              className="hidden"
+              tabIndex={-1}
+              aria-hidden="true"
+            />
             <Button type="submit" disabled={isPending}>
               {isPending ? dict.admin.actions.saving : dict.admin.actions.save}
             </Button>

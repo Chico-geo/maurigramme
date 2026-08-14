@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { budgetRanges, deadlineOptions, acceptedFileTypes, maxFileSizeBytes } from "@/content/request";
 import { websiteTypes } from "@/content/web-development";
-import { services } from "@/content/services";
+import { serviceSlugs } from "@/content/services";
 
 /**
  * Shared between the client form (instant feedback) and the Server Action
@@ -14,7 +14,7 @@ export const requestSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(200),
   phone: z.string().trim().min(6).max(30),
-  service: z.string().refine((slug) => services.some((s) => s.slug === slug), {
+  service: z.string().refine((slug) => serviceSlugs.some((s) => s === slug), {
     message: "unknown service",
   }),
   projectType: z.enum(websiteTypes),

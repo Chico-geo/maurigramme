@@ -3,11 +3,11 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { SoftwareProduct } from "@/content/software";
-import { whatsappLink, whatsappMessages } from "@/content/site";
 import { formatPrice } from "@/lib/format-price";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { WhatsAppButton } from "@/components/whatsapp/whatsapp-button";
 
 const availabilityVariant = {
   "in-stock": "success",
@@ -27,11 +27,20 @@ export function ProductCard({
   const detailHref = `/${locale}/software/${product.slug}`;
 
   return (
-    <Card variant="outlined" padding="none" className="flex h-full flex-col overflow-hidden">
+    <Card
+      variant="outlined"
+      padding="none"
+      className="flex h-full flex-col overflow-hidden"
+    >
       <Link href={detailHref} className="flex flex-1 flex-col p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="relative size-12 shrink-0 overflow-hidden rounded-md bg-surface-inset">
-            <Image src={product.logo} alt="" fill className="object-contain p-1.5" />
+            <Image
+              src={product.logo}
+              alt=""
+              fill
+              className="object-contain p-1.5"
+            />
           </div>
           <Badge variant={availabilityVariant[product.availability]}>
             {dict.software.availability[product.availability]}
@@ -40,7 +49,8 @@ export function ProductCard({
 
         <CardTitle className="mt-4">{product.name}</CardTitle>
         <p className="mt-1 text-sm text-text-subtle">
-          {dict.software.categories[product.category]} · {dict.software.version} {product.version}
+          {dict.software.categories[product.category]} · {dict.software.version}{" "}
+          {product.version}
         </p>
 
         <dl className="mt-4 space-y-1.5 text-sm text-text-muted">
@@ -68,25 +78,25 @@ export function ProductCard({
             forbids, so unavailable/made-to-order items go straight to a
             WhatsApp inquiry instead. */}
         {product.availability === "in-stock" ? (
-          <Button asChild size="sm" variant="primary" className="flex-1">
-            <a
-              href={whatsappLink(whatsappMessages.softwarePurchase(product.name))}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {dict.software.buyNow}
-            </a>
-          </Button>
+          <WhatsAppButton
+            locale={locale}
+            context={{ type: "softwarePurchase", name: product.name }}
+            size="sm"
+            variant="primary"
+            className="flex-1"
+          >
+            {dict.software.buyNow}
+          </WhatsAppButton>
         ) : (
-          <Button asChild size="sm" variant="technical" className="flex-1">
-            <a
-              href={whatsappLink(whatsappMessages.softwareInquiry(product.name))}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {dict.software.inquireWhatsapp}
-            </a>
-          </Button>
+          <WhatsAppButton
+            locale={locale}
+            context={{ type: "softwareInquiry", name: product.name }}
+            size="sm"
+            variant="technical"
+            className="flex-1"
+          >
+            {dict.software.inquireWhatsapp}
+          </WhatsAppButton>
         )}
       </div>
     </Card>

@@ -2,14 +2,28 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { upsertTestimonialAction, type TestimonialFormState } from "@/lib/admin/testimonial-actions";
-import { ModalRoot, ModalTrigger, ModalContent, ModalClose } from "@/components/ui/modal";
+import {
+  upsertTestimonialAction,
+  type TestimonialFormState,
+} from "@/lib/admin/testimonial-actions";
+import {
+  ModalRoot,
+  ModalTrigger,
+  ModalContent,
+  ModalClose,
+} from "@/components/ui/modal";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
-type TestimonialRecord = { id: string; quote: string; author: string; role: string; published: boolean };
+type TestimonialRecord = {
+  id: string;
+  quote: string;
+  author: string;
+  role: string;
+  published: boolean;
+};
 
 const initialState: TestimonialFormState = { status: "idle" };
 
@@ -34,13 +48,20 @@ export function TestimonialForm({
     <ModalRoot>
       <ModalTrigger asChild>{trigger}</ModalTrigger>
       <ModalContent
-        title={testimonial ? dict.admin.actions.edit : dict.admin.actions.create}
+        title={
+          testimonial ? dict.admin.actions.edit : dict.admin.actions.create
+        }
         closeLabel={dict.admin.actions.close}
         className="max-w-xl"
       >
         <form action={formAction} className="space-y-4">
           <Field label={dict.admin.testimonials.quote} required>
-            <Textarea name="quote" defaultValue={testimonial?.quote} rows={4} required />
+            <Textarea
+              name="quote"
+              defaultValue={testimonial?.quote}
+              rows={4}
+              required
+            />
           </Field>
           <Field label={dict.admin.testimonials.author} required>
             <Input name="author" defaultValue={testimonial?.author} required />
@@ -71,7 +92,12 @@ export function TestimonialForm({
                 {dict.admin.actions.cancel}
               </Button>
             </ModalClose>
-            <ModalClose ref={closeRef} className="hidden" tabIndex={-1} aria-hidden="true" />
+            <ModalClose
+              ref={closeRef}
+              className="hidden"
+              tabIndex={-1}
+              aria-hidden="true"
+            />
             <Button type="submit" disabled={isPending}>
               {isPending ? dict.admin.actions.saving : dict.admin.actions.save}
             </Button>

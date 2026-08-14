@@ -37,7 +37,13 @@ const items = [
   icon: typeof LayoutDashboard;
 }>;
 
-export function AdminSidebar({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+export function AdminSidebar({
+  locale,
+  dict,
+}: {
+  locale: Locale;
+  dict: Dictionary;
+}) {
   const activePath = usePathname();
   const base = `/${locale}/admin`;
 
@@ -45,7 +51,8 @@ export function AdminSidebar({ locale, dict }: { locale: Locale; dict: Dictionar
     <nav aria-label={dict.admin.title} className="flex flex-col gap-1 p-4">
       {items.map(({ key, href, icon: Icon }) => {
         const target = `${base}${href}`;
-        const active = href === "" ? activePath === base : activePath.startsWith(target);
+        const active =
+          href === "" ? activePath === base : activePath.startsWith(target);
 
         return (
           <Link

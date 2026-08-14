@@ -3,10 +3,11 @@ import { lang } from "next/root-params";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { pageMetadata } from "@/lib/seo";
 
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { WhatsAppButton } from "@/components/layout/whatsapp-button";
+import { WhatsAppFloatingButton } from "@/components/whatsapp/whatsapp-floating-button";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { Container } from "@/components/layout/container";
 import { AnimatedText, SectionLabel } from "@/components/motion/animated-text";
@@ -14,8 +15,15 @@ import { Reveal } from "@/components/motion/reveal";
 import { ServicesGrid } from "@/components/sections/services-grid";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const locale = await lang();
+  if (!isLocale(locale)) return {};
   const dict = await getDictionary();
-  return { title: `${dict.services.title} — ${dict.meta.siteName}`, description: dict.services.subtitle };
+  return pageMetadata({
+    locale,
+    path: "/services",
+    title: dict.services.title,
+    description: dict.services.subtitle,
+  });
 }
 
 export default async function ServicesPage() {
@@ -40,7 +48,9 @@ export default async function ServicesPage() {
               className="mt-5 max-w-2xl text-4xl font-bold leading-(--lh-tight) md:text-5xl lg:text-6xl"
             />
             <Reveal delay={0.15}>
-              <p className="mt-6 max-w-xl text-lg text-text-muted">{dict.services.subtitle}</p>
+              <p className="mt-6 max-w-xl text-lg text-text-muted">
+                {dict.services.subtitle}
+              </p>
             </Reveal>
           </Container>
         </section>
@@ -53,7 +63,7 @@ export default async function ServicesPage() {
       </main>
 
       <Footer locale={locale} dict={dict} />
-      <WhatsAppButton label={dict.cta.whatsapp} />
+      <WhatsAppFloatingButton label={dict.cta.whatsapp} locale={locale} />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/config";
 import { trustIndicators } from "@/content/homepage";
 import { Container } from "@/components/layout/container";
 import { RevealGroup, RevealItem } from "@/components/motion/reveal";
@@ -7,12 +8,12 @@ import { RevealGroup, RevealItem } from "@/components/motion/reveal";
  * boxes here would repeat the services section that follows immediately.
  * Separated by hairlines instead, so it reads as one continuous statement.
  */
-export function TrustIndicators() {
+export function TrustIndicators({ locale }: { locale: Locale }) {
   return (
     <section className="border-y border-border-subtle bg-surface-raised">
       <Container>
         <RevealGroup className="grid grid-cols-2 lg:grid-cols-4">
-          {trustIndicators.map(({ title, body }, i) => (
+          {trustIndicators[locale].map(({ title, body }, i) => (
             <RevealItem
               key={title}
               className={[
@@ -23,8 +24,12 @@ export function TrustIndicators() {
                 i > 0 ? "lg:border-s lg:border-border-subtle" : "",
               ].join(" ")}
             >
-              <h2 className="text-xl font-semibold text-accent-premium">{title}</h2>
-              <p className="mt-2 text-sm text-text-muted md:text-base">{body}</p>
+              <h2 className="text-xl font-semibold text-accent-premium">
+                {title}
+              </h2>
+              <p className="mt-2 text-sm text-text-muted md:text-base">
+                {body}
+              </p>
             </RevealItem>
           ))}
         </RevealGroup>

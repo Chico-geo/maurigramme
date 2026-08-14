@@ -12,7 +12,7 @@ export async function getDashboardStats(db: PrismaClient = prisma) {
     ordersByStatus,
     ordersLast30Days,
   ] = await Promise.all([
-    db.payment.aggregate({ where: { status: "CONFIRMED" }, _sum: { amount: true } }),
+    db.payment.aggregate({ where: { status: "PAID" }, _sum: { amount: true } }),
     db.order.count(),
     db.user.count({ where: { role: "CUSTOMER" } }),
     db.portfolioProject.count({ where: { published: true } }),

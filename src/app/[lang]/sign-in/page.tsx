@@ -3,12 +3,16 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionaryFor, type Dictionary } from "@/i18n/dictionaries";
+import { pageMetadata } from "@/lib/seo";
 import { Container } from "@/components/layout/container";
 import { SignInForm } from "@/components/sections/sign-in-form";
 
 function SignInFormSkeleton({ dict }: { dict: Dictionary }) {
   return (
-    <div aria-hidden="true" className="mx-auto max-w-sm animate-pulse space-y-5">
+    <div
+      aria-hidden="true"
+      className="mx-auto max-w-sm animate-pulse space-y-5"
+    >
       <div className="space-y-2">
         <span className="block h-5 w-24 rounded-sm bg-surface-inset text-sm font-medium opacity-0">
           {dict.auth.email}
@@ -32,7 +36,13 @@ export async function generateMetadata(
   const { lang: locale } = await props.params;
   if (!isLocale(locale)) return {};
   const dict = await getDictionaryFor(locale);
-  return { title: `${dict.auth.signInTitle} — ${dict.meta.siteName}` };
+  return pageMetadata({
+    locale,
+    path: "/sign-in",
+    title: dict.auth.signInTitle,
+    description: dict.auth.signInTitle,
+    noIndex: true,
+  });
 }
 
 export default async function SignInPage(props: PageProps<"/[lang]/sign-in">) {
@@ -45,7 +55,9 @@ export default async function SignInPage(props: PageProps<"/[lang]/sign-in">) {
       <Container width="content">
         <div className="mx-auto max-w-sm text-center">
           <h1 className="text-3xl font-bold">{dict.auth.signInTitle}</h1>
-          <p className="mt-3 text-base text-text-muted">{dict.auth.signInSubtitle}</p>
+          <p className="mt-3 text-base text-text-muted">
+            {dict.auth.signInSubtitle}
+          </p>
         </div>
 
         <div className="mt-10">

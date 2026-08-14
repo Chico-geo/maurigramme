@@ -2,8 +2,16 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { upsertPortfolioAction, type PortfolioFormState } from "@/lib/admin/portfolio-actions";
-import { ModalRoot, ModalTrigger, ModalContent, ModalClose } from "@/components/ui/modal";
+import {
+  upsertPortfolioAction,
+  type PortfolioFormState,
+} from "@/lib/admin/portfolio-actions";
+import {
+  ModalRoot,
+  ModalTrigger,
+  ModalContent,
+  ModalClose,
+} from "@/components/ui/modal";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -48,7 +56,9 @@ export function PortfolioForm({
     if (state.status === "success") closeRef.current?.click();
   }, [state]);
 
-  const gallery = Array.isArray(project?.gallery) ? (project.gallery as string[]).join("\n") : "";
+  const gallery = Array.isArray(project?.gallery)
+    ? (project.gallery as string[]).join("\n")
+    : "";
 
   return (
     <ModalRoot>
@@ -63,10 +73,19 @@ export function PortfolioForm({
             <Input name="title" defaultValue={project?.title} required />
           </Field>
           <Field label={dict.admin.services.slug} required>
-            <Input name="slug" defaultValue={project?.slug} pattern="[a-z0-9](-?[a-z0-9])*" required />
+            <Input
+              name="slug"
+              defaultValue={project?.slug}
+              pattern="[a-z0-9](-?[a-z0-9])*"
+              required
+            />
           </Field>
           <Field label={dict.admin.portfolio.category} required>
-            <NativeSelect name="categoryId" defaultValue={project?.categoryId ?? ""} required>
+            <NativeSelect
+              name="categoryId"
+              defaultValue={project?.categoryId ?? ""}
+              required
+            >
               <option value="" disabled>
                 {dict.admin.portfolio.category}
               </option>
@@ -78,7 +97,11 @@ export function PortfolioForm({
             </NativeSelect>
           </Field>
           <Field label={dict.admin.portfolio.span} required>
-            <NativeSelect name="span" defaultValue={project?.span ?? "STANDARD"} required>
+            <NativeSelect
+              name="span"
+              defaultValue={project?.span ?? "STANDARD"}
+              required
+            >
               {spans.map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -87,16 +110,32 @@ export function PortfolioForm({
             </NativeSelect>
           </Field>
           <Field label={dict.admin.portfolio.challenge}>
-            <Textarea name="challenge" defaultValue={project?.challenge ?? ""} rows={2} />
+            <Textarea
+              name="challenge"
+              defaultValue={project?.challenge ?? ""}
+              rows={2}
+            />
           </Field>
           <Field label={dict.admin.portfolio.solution}>
-            <Textarea name="solution" defaultValue={project?.solution ?? ""} rows={2} />
+            <Textarea
+              name="solution"
+              defaultValue={project?.solution ?? ""}
+              rows={2}
+            />
           </Field>
           <Field label={dict.admin.portfolio.process}>
-            <Textarea name="process" defaultValue={project?.process ?? ""} rows={2} />
+            <Textarea
+              name="process"
+              defaultValue={project?.process ?? ""}
+              rows={2}
+            />
           </Field>
           <Field label={dict.admin.portfolio.result}>
-            <Textarea name="result" defaultValue={project?.result ?? ""} rows={2} />
+            <Textarea
+              name="result"
+              defaultValue={project?.result ?? ""}
+              rows={2}
+            />
           </Field>
           <Field label="Gallery (one image path per line)">
             <Textarea name="gallery" defaultValue={gallery} rows={3} />
@@ -124,7 +163,12 @@ export function PortfolioForm({
                 {dict.admin.actions.cancel}
               </Button>
             </ModalClose>
-            <ModalClose ref={closeRef} className="hidden" tabIndex={-1} aria-hidden="true" />
+            <ModalClose
+              ref={closeRef}
+              className="hidden"
+              tabIndex={-1}
+              aria-hidden="true"
+            />
             <Button type="submit" disabled={isPending}>
               {isPending ? dict.admin.actions.saving : dict.admin.actions.save}
             </Button>

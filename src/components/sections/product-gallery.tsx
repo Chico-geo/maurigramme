@@ -15,7 +15,10 @@ export function ProductGallery({
 
   return (
     <Section id="screenshots" className="bg-surface-raised">
-      <SectionHeader label={dict.software.screenshotsLabel} title={product.name} />
+      <SectionHeader
+        label={dict.software.screenshotsLabel}
+        title={product.name}
+      />
 
       <RevealGroup className="mt-12 grid gap-4 sm:grid-cols-2">
         {product.screenshots.map((src) => (

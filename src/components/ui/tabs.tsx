@@ -8,7 +8,10 @@ import { cn } from "@/lib/cn";
 
 export const TabsRoot = T.Root;
 
-export function TabsList({ className, ...props }: ComponentProps<typeof T.List>) {
+export function TabsList({
+  className,
+  ...props
+}: ComponentProps<typeof T.List>) {
   return (
     <T.List
       className={cn(
@@ -20,7 +23,10 @@ export function TabsList({ className, ...props }: ComponentProps<typeof T.List>)
   );
 }
 
-export function TabsTrigger({ className, ...props }: ComponentProps<typeof T.Trigger>) {
+export function TabsTrigger({
+  className,
+  ...props
+}: ComponentProps<typeof T.Trigger>) {
   return (
     <T.Trigger
       className={cn(
@@ -37,7 +43,10 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof T.Tri
   );
 }
 
-export function TabsContent({ className, ...props }: ComponentProps<typeof T.Content>) {
+export function TabsContent({
+  className,
+  ...props
+}: ComponentProps<typeof T.Content>) {
   return (
     <T.Content
       className={cn(

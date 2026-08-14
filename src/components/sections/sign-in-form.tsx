@@ -10,8 +10,17 @@ import { Button } from "@/components/ui/button";
 
 const initialState: SignInState = { status: "idle" };
 
-export function SignInForm({ dict, locale }: { dict: Dictionary; locale: string }) {
-  const [state, formAction, isPending] = useActionState(signInAction, initialState);
+export function SignInForm({
+  dict,
+  locale,
+}: {
+  dict: Dictionary;
+  locale: string;
+}) {
+  const [state, formAction, isPending] = useActionState(
+    signInAction,
+    initialState,
+  );
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || `/${locale}/admin`;
 
@@ -24,12 +33,23 @@ export function SignInForm({ dict, locale }: { dict: Dictionary; locale: string 
       </Field>
 
       <Field label={dict.auth.password} required>
-        <Input type="password" name="password" autoComplete="current-password" required />
+        <Input
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          required
+        />
       </Field>
 
       {state.status === "error" && (
         <p role="alert" className="text-sm text-status-danger">
           {dict.auth.invalidCredentials}
+        </p>
+      )}
+
+      {state.status === "rate_limited" && (
+        <p role="alert" className="text-sm text-status-danger">
+          {dict.auth.tooManyAttempts}
         </p>
       )}
 

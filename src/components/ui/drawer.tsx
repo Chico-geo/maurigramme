@@ -58,7 +58,9 @@ export function DrawerContent({
         {...props}
       >
         <div className="flex items-center justify-between gap-4 border-b border-border-subtle p-5">
-          <D.Title className="text-lg font-semibold text-text-primary">{title}</D.Title>
+          <D.Title className="text-lg font-semibold text-text-primary">
+            {title}
+          </D.Title>
           <D.Close asChild>
             <IconButton label={closeLabel} size="sm">
               <X aria-hidden="true" />

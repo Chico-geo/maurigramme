@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { websiteExamples } from "@/content/web-development";
 import { cn } from "@/lib/cn";
@@ -16,13 +17,16 @@ import { BrandMark } from "@/components/brand/brand-mark";
  */
 export function BrowserMockup({
   dict,
+  locale,
   className,
 }: {
   dict: Dictionary;
+  locale: Locale;
   className?: string;
 }) {
   const [active, setActive] = useState(0);
-  const example = websiteExamples[active];
+  const examples = websiteExamples[locale];
+  const example = examples[active];
 
   return (
     <div
@@ -31,7 +35,10 @@ export function BrowserMockup({
         className,
       )}
     >
-      <div dir="ltr" className="flex items-center gap-2 border-b border-border-subtle px-4 py-3">
+      <div
+        dir="ltr"
+        className="flex items-center gap-2 border-b border-border-subtle px-4 py-3"
+      >
         <span className="size-2.5 rounded-pill bg-status-danger/70" />
         <span className="size-2.5 rounded-pill bg-status-warning/70" />
         <span className="size-2.5 rounded-pill bg-status-success/70" />
@@ -51,7 +58,7 @@ export function BrowserMockup({
           }}
         />
         <div className="relative flex flex-col items-center gap-6 px-8 text-center">
-          <BrandMark showHorizon={false} className="w-16 opacity-80" />
+          <BrandMark className="w-16 opacity-80" />
           <ul className="flex flex-wrap justify-center gap-2">
             {example.highlights.map((item) => (
               <li
@@ -70,7 +77,7 @@ export function BrowserMockup({
         aria-label={dict.webDevelopment.examplesLabel}
         className="flex flex-wrap gap-2 border-t border-border-subtle p-4"
       >
-        {websiteExamples.map((item, i) => (
+        {examples.map((item, i) => (
           <button
             key={item.type}
             type="button"

@@ -2,6 +2,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import {
   portfolioCategories,
+  portfolioCategoryLabels,
   portfolioEmptyState,
   portfolioItems,
 } from "@/content/showcase";
@@ -9,6 +10,7 @@ import { Section, SectionHeader } from "@/components/sections/section";
 import { PortfolioGrid } from "@/components/sections/portfolio-grid";
 import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
+import { sections } from "@/content/homepage";
 
 export function PortfolioPreview({
   locale,
@@ -21,14 +23,14 @@ export function PortfolioPreview({
     <Section id="portfolio" className="bg-surface-raised">
       <SectionHeader
         label={dict.nav.portfolio}
-        title="أعمال نصنعها لتُرى، لا لتُحشى في معرض"
-        body="نشتغل على الهوية والفيديو والمواقع والموشن. كل مشروع يبدأ من سؤال واحد: ما الذي يجب أن يشعر به من يراه؟"
+        title={sections[locale].portfolio.title}
+        body={sections[locale].portfolio.body}
       />
 
       <Reveal delay={0.1} className="mt-10 flex flex-wrap gap-2">
         {portfolioCategories.map((category) => (
           <Badge key={category} variant="neutral">
-            {category}
+            {portfolioCategoryLabels[locale][category]}
           </Badge>
         ))}
       </Reveal>
@@ -38,10 +40,11 @@ export function PortfolioPreview({
           items={portfolioItems}
           locale={locale}
           emptyState={{
-            title: portfolioEmptyState.title,
-            body: portfolioEmptyState.body,
-            cta: portfolioEmptyState.cta,
+            title: portfolioEmptyState[locale].title,
+            body: portfolioEmptyState[locale].body,
+            cta: portfolioEmptyState[locale].cta,
             href: `/${locale}/contact`,
+            label: sections[locale].placeholderBadge,
           }}
         />
       </div>

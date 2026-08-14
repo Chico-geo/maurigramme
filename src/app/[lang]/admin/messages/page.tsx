@@ -7,7 +7,14 @@ import { listMessagesAdmin } from "@/lib/services/message-catalog";
 import { cn } from "@/lib/cn";
 
 import { Pagination } from "@/components/admin/pagination";
-import { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@/components/ui/table";
+import {
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableHeaderCell,
+  TableCell,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 
 export async function generateMetadata(
@@ -26,13 +33,16 @@ const statusBadge = {
   ARCHIVED: "neutral",
 } as const;
 
-export default async function AdminMessagesPage(props: PageProps<"/[lang]/admin/messages">) {
+export default async function AdminMessagesPage(
+  props: PageProps<"/[lang]/admin/messages">,
+) {
   const { lang: locale } = await props.params;
   if (!isLocale(locale)) notFound();
   const dict = await getDictionaryFor(locale);
 
   const sp = await props.searchParams;
-  const page = typeof sp.page === "string" ? Math.max(1, Number(sp.page) || 1) : 1;
+  const page =
+    typeof sp.page === "string" ? Math.max(1, Number(sp.page) || 1) : 1;
   const { items, totalPages } = await listMessagesAdmin({ page });
   const basePath = `/${locale}/admin/messages`;
 
@@ -52,15 +62,24 @@ export default async function AdminMessagesPage(props: PageProps<"/[lang]/admin/
         <TableBody>
           {items.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={4} className="py-10 text-center text-text-subtle">
+              <TableCell
+                colSpan={4}
+                className="py-10 text-center text-text-subtle"
+              >
                 {dict.admin.actions.noResults}
               </TableCell>
             </TableRow>
           ) : (
             items.map((message) => (
-              <TableRow key={message.id} className={cn(message.status === "UNREAD" && "font-semibold")}>
+              <TableRow
+                key={message.id}
+                className={cn(message.status === "UNREAD" && "font-semibold")}
+              >
                 <TableCell>
-                  <Link href={`${basePath}/${message.id}`} className="text-accent-premium hover:underline">
+                  <Link
+                    href={`${basePath}/${message.id}`}
+                    className="text-accent-premium hover:underline"
+                  >
                     {message.name}
                   </Link>
                 </TableCell>
@@ -68,7 +87,9 @@ export default async function AdminMessagesPage(props: PageProps<"/[lang]/admin/
                   {message.subject ?? message.body}
                 </TableCell>
                 <TableCell>
-                  <Badge variant={statusBadge[message.status]}>{dict.admin.messages.statuses[message.status]}</Badge>
+                  <Badge variant={statusBadge[message.status]}>
+                    {dict.admin.messages.statuses[message.status]}
+                  </Badge>
                 </TableCell>
                 <TableCell className="text-text-muted">
                   {new Intl.DateTimeFormat(locale).format(message.createdAt)}
@@ -82,7 +103,9 @@ export default async function AdminMessagesPage(props: PageProps<"/[lang]/admin/
       <Pagination
         page={page}
         totalPages={totalPages}
-        buildHref={(p) => `${basePath}?${new URLSearchParams({ page: String(p) })}`}
+        buildHref={(p) =>
+          `${basePath}?${new URLSearchParams({ page: String(p) })}`
+        }
         previousLabel={dict.admin.actions.previous}
         nextLabel={dict.admin.actions.next}
         pageOfLabel={dict.admin.actions.pageOf}

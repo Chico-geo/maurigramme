@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { DiamondRule } from "@/components/brand/diamond-rule";
 import { cn } from "@/lib/cn";
 
 /**
@@ -19,11 +20,23 @@ export function AnimatedText({
   className,
   as: Tag = "h2",
   delay = 0,
+  /**
+   * Start on mount rather than on intersection.
+   *
+   * Defaults to true for `h1` because a page's top heading is above the fold
+   * by definition — and it is almost always the LCP element. Gating it on
+   * `whileInView` means it stays at `y: 110%` (visually empty) until
+   * hydration runs and IntersectionObserver fires, so a slow bundle delays
+   * the largest paint for no benefit: the element was never off-screen.
+   * Below-the-fold headings (the closing CTA) still wait for the scroll.
+   */
+  immediate = Tag === "h1",
 }: {
   text: string;
   className?: string;
   as?: "h1" | "h2" | "h3" | "p";
   delay?: number;
+  immediate?: boolean;
 }) {
   const reduced = useReducedMotion();
   const words = text.split(" ");
@@ -44,8 +57,12 @@ export function AnimatedText({
           <motion.span
             className="inline-block"
             initial={{ y: "110%" }}
-            whileInView={{ y: 0 }}
-            viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+            {...(immediate
+              ? { animate: { y: 0 } }
+              : {
+                  whileInView: { y: 0 },
+                  viewport: { once: true, margin: "0px 0px -8% 0px" },
+                })}
             transition={{
               duration: 0.85,
               delay: delay + i * 0.045,
@@ -61,7 +78,17 @@ export function AnimatedText({
   );
 }
 
-/** A small uppercase label that precedes section headings. */
+/**
+ * A small uppercase label that precedes section headings.
+ *
+ * The rule terminates in the mark's own diamond rather than simply stopping.
+ * A bare hairline before an eyebrow is the most generic device on the web;
+ * the diamond is the one piece of geometry that belongs only to this brand,
+ * so threading it through every section is what makes the page look like its
+ * own logo instead of like a template. It is also the only structural role
+ * emerald plays in the layout — the identity is half emerald, and without
+ * this the colour appears almost nowhere outside the mark itself.
+ */
 export function SectionLabel({
   children,
   className,
@@ -76,7 +103,7 @@ export function SectionLabel({
         className,
       )}
     >
-      <span aria-hidden="true" className="h-px w-6 bg-accent-premium-deep" />
+      <DiamondRule />
       {children}
     </span>
   );

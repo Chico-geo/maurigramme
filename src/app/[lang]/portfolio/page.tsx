@@ -2,17 +2,23 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionaryFor } from "@/i18n/dictionaries";
-import { portfolioCategories, portfolioItems } from "@/content/showcase";
+import {
+  portfolioCategories,
+  portfolioEmptyState,
+  portfolioItems,
+} from "@/content/showcase";
+import { pageMetadata } from "@/lib/seo";
 
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { WhatsAppButton } from "@/components/layout/whatsapp-button";
+import { WhatsAppFloatingButton } from "@/components/whatsapp/whatsapp-floating-button";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { Container } from "@/components/layout/container";
 import { AnimatedText, SectionLabel } from "@/components/motion/animated-text";
 import { Reveal } from "@/components/motion/reveal";
 import { PortfolioFilter } from "@/components/sections/portfolio-filter";
 import { PortfolioGrid } from "@/components/sections/portfolio-grid";
+import { sections } from "@/content/homepage";
 
 export async function generateMetadata(
   props: PageProps<"/[lang]/portfolio">,
@@ -20,10 +26,17 @@ export async function generateMetadata(
   const { lang: locale } = await props.params;
   if (!isLocale(locale)) return {};
   const dict = await getDictionaryFor(locale);
-  return { title: `${dict.portfolio.title} — ${dict.meta.siteName}`, description: dict.portfolio.subtitle };
+  return pageMetadata({
+    locale,
+    path: "/portfolio",
+    title: dict.portfolio.title,
+    description: dict.portfolio.subtitle,
+  });
 }
 
-export default async function PortfolioPage(props: PageProps<"/[lang]/portfolio">) {
+export default async function PortfolioPage(
+  props: PageProps<"/[lang]/portfolio">,
+) {
   const { lang: locale } = await props.params;
   if (!isLocale(locale)) notFound();
 
@@ -33,8 +46,14 @@ export default async function PortfolioPage(props: PageProps<"/[lang]/portfolio"
 
   // An unknown category value falls back to "all" rather than showing a
   // false empty state — a stale or hand-edited URL should not look broken.
-  const isKnownCategory = active !== undefined && portfolioCategories.includes(active as (typeof portfolioCategories)[number]);
-  const filtered = isKnownCategory ? portfolioItems.filter((item) => item.category === active) : portfolioItems;
+  const isKnownCategory =
+    active !== undefined &&
+    portfolioCategories.includes(
+      active as (typeof portfolioCategories)[number],
+    );
+  const filtered = isKnownCategory
+    ? portfolioItems.filter((item) => item.category === active)
+    : portfolioItems;
 
   return (
     <>
@@ -53,7 +72,9 @@ export default async function PortfolioPage(props: PageProps<"/[lang]/portfolio"
               className="mt-5 max-w-2xl text-4xl font-bold leading-(--lh-tight) md:text-5xl lg:text-6xl"
             />
             <Reveal delay={0.15}>
-              <p className="mt-6 max-w-xl text-lg text-text-muted">{dict.portfolio.subtitle}</p>
+              <p className="mt-6 max-w-xl text-lg text-text-muted">
+                {dict.portfolio.subtitle}
+              </p>
             </Reveal>
           </Container>
         </section>
@@ -72,12 +93,26 @@ export default async function PortfolioPage(props: PageProps<"/[lang]/portfolio"
               <PortfolioGrid
                 items={filtered}
                 locale={locale}
-                emptyState={{
-                  title: dict.portfolio.noResultsTitle,
-                  body: dict.portfolio.noResultsBody,
-                  cta: dict.cta.request,
-                  href: `/${locale}/contact`,
-                }}
+                emptyState={
+                  // Two different absences. Nothing published yet is a
+                  // placeholder and is badged as one; a filter that matched
+                  // nothing is a result, and telling a visitor "coming soon"
+                  // when they simply picked a category is misleading.
+                  portfolioItems.length === 0
+                    ? {
+                        title: portfolioEmptyState[locale].title,
+                        body: portfolioEmptyState[locale].body,
+                        cta: portfolioEmptyState[locale].cta,
+                        href: `/${locale}/contact`,
+                        label: sections[locale].placeholderBadge,
+                      }
+                    : {
+                        title: dict.portfolio.noResultsTitle,
+                        body: dict.portfolio.noResultsBody,
+                        cta: dict.cta.request,
+                        href: `/${locale}/contact`,
+                      }
+                }
               />
             </div>
           </Container>
@@ -85,7 +120,7 @@ export default async function PortfolioPage(props: PageProps<"/[lang]/portfolio"
       </main>
 
       <Footer locale={locale} dict={dict} />
-      <WhatsAppButton label={dict.cta.whatsapp} />
+      <WhatsAppFloatingButton label={dict.cta.whatsapp} locale={locale} />
     </>
   );
 }

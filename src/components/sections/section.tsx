@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Container } from "@/components/layout/container";
-import { AnimatedText, SectionLabel } from "@/components/motion/animated-text";
+import { SectionLabel } from "@/components/motion/animated-text";
 import { Reveal } from "@/components/motion/reveal";
 import { cn } from "@/lib/cn";
 
@@ -49,11 +49,18 @@ export function SectionHeader({
         <SectionLabel>{label}</SectionLabel>
       </Reveal>
 
-      <AnimatedText
-        text={title}
-        as="h2"
-        className="mt-5 text-3xl font-bold md:text-4xl"
-      />
+      {/* A quiet rise, not the hero's word-by-word cascade.
+          The cascade is the loudest text device the site has, and it was
+          firing on every `h2` — roughly ten times on the homepage alone,
+          which turns emphasis into wallpaper and makes each section announce
+          itself as importantly as the hero. Reserving it for `h1` restores
+          the hierarchy: the page opens with a cascade, and every heading
+          under it arrives on the same calm rise as the rest of the section.
+          Reusing `Reveal` rather than adding a variant also keeps one owner
+          for that motion. */}
+      <Reveal delay={0.04}>
+        <h2 className="mt-5 text-3xl font-bold md:text-4xl">{title}</h2>
+      </Reveal>
 
       {body && (
         <Reveal delay={0.1}>

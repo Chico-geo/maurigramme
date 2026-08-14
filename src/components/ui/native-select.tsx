@@ -12,7 +12,11 @@ import { controlClasses } from "@/components/ui/input";
  * `useActionState`) and works without JavaScript, at the cost of Radix's
  * richer popover styling — an acceptable trade for a form control.
  */
-export function NativeSelect({ className, children, ...props }: ComponentProps<"select">) {
+export function NativeSelect({
+  className,
+  children,
+  ...props
+}: ComponentProps<"select">) {
   const { controlId, describedBy, invalid } = useField();
 
   return (

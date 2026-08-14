@@ -272,26 +272,122 @@ requester). The WhatsApp handoff is unchanged and still the way a request
 actually reaches the team on submission — the admin view is the record of
 it, not a replacement for it.
 
-## Phase 13 — Payment architecture — **M**
+## ✅ Phase 13 — Payment & communication architecture *(complete)* — **M**
 
-Provider-agnostic payment interface. Implementations for bank transfer and
-manual confirmation; card and local payment left as documented adapters.
+Provider-agnostic `PaymentProvider` interface (`src/lib/payments/`, ADR-030):
+real `BANK_TRANSFER`/`MANUAL` implementations (admin confirms by hand once
+funds are seen), `CARD`/`LOCAL` as documented adapters that throw rather than
+fake a redirect, and a `MOCK` sandbox provider (dev/test only) with an
+HMAC-verified callback. `PaymentStatus` now matches this phase's brief
+exactly — `PENDING / PROCESSING / PAID / FAILED / REFUNDED`. Idempotent
+settlement lives in `src/lib/services/payment-catalog.ts`
+(`applyPaymentCallback`): a payment already in a terminal state is never
+re-applied. `POST /api/payments/callback` is the one HTTP surface a
+provider's webhook reaches; covered end to end (success, failure/cancelled,
+duplicate, invalid token, unknown reference) in
+`src/lib/services/payment-catalog.test.ts` and live-verified against the
+running dev server. `/admin/orders/[id]` gained confirm/fail actions for any
+non-terminal payment.
 
-## Phase 14 — SEO — **M**
+WhatsApp's nine hand-rolled `wa.me` anchors across sections/pages collapsed
+into `src/lib/whatsapp.ts` (typed `WhatsAppContext`) plus three components in
+`src/components/whatsapp/`: `WhatsAppButton`, `WhatsAppFloatingButton`
+(formerly `components/layout/whatsapp-button.tsx`), and `WhatsAppServiceCTA`.
+A new `orderSupport` message context was added. Every generated link is
+unchanged for visitors — this was a consolidation, not a behavior change.
 
-Per-locale metadata, OpenGraph and Twitter images, JSON-LD structured data
-(Organization, Service, Product, BreadcrumbList), sitemap, robots, canonical
-URLs, and `hreflang` across all three locales.
+Notification architecture (`src/lib/notifications/`) scaffolded per the
+brief: `IN_APP` is real (writes `Notification` rows), wired into
+`ORDER_UPDATED`, `PAYMENT_RECEIVED`, and `PROJECT_REQUEST`; `EMAIL` and
+outbound `WHATSAPP` (the Business API kind) are documented no-op stubs, same
+posture as the `CARD`/`LOCAL` payment adapters — no provider under contract
+yet.
 
-## Phase 15 — Accessibility — **M**
+**Verified:** `npm run check` green (43 tests, 84 static pages, new
+`/api/payments/callback` route). Live in the browser: admin sign-in →
+order detail → confirm a pending manual payment → status flips to "مدفوع"
+and the action disappears; the callback route exercised directly against the
+running dev server for all five required scenarios.
 
-Full keyboard pass, focus management, ARIA audit, contrast verification,
-reduced-motion coverage, screen-reader pass in Arabic and English.
+**Cost / left undone:** no checkout UI exists yet to call `initiatePayment`
+from — there is no cart or "pay now" button anywhere in the app, so the
+provider abstraction's only caller today is the admin manual-settlement
+action and its test suite, matching the brief's own scope.
 
-## Phase 16 — Performance — **M**
+## ✅ Phase 14 — SEO *(complete)* — **M**
 
-Lighthouse and Core Web Vitals against the budget in `CLAUDE.md` §9. Bundle
-analysis, 3D profiling, image and font audit.
+`src/lib/seo.ts`'s `pageMetadata()` is now the one function every route's
+`generateMetadata` composes through (ADR-031): canonical URL, all-three-locale
+`hreflang` alternates, OpenGraph, and a Twitter card, from one
+`{ locale, path, title, description }` call — replacing 23 files that
+previously hand-rolled a bare `title`/`description` with no canonical or
+hreflang at all. The homepage's metadata was static and Arabic-only
+regardless of locale (`/fr` and `/en` inherited the Arabic title/description
+unchanged) — now locale-aware via `generateMetadata`, sourced from
+`dict.meta.tagline`, the one homepage string actually translated in all
+three locales. `/admin/*` had no `robots` directive and was indexable
+despite the auth gate — fixed with one `robots: { index: false }` on
+`admin/layout.tsx`, inherited by all fourteen admin pages through Next's
+layout-to-page metadata merge. `/sign-in` is `noindex` but stays crawlable
+(not `disallow`ed) so a crawler can actually see and honor that tag.
+
+JSON-LD structured data (`src/lib/structured-data.ts`, `src/components/seo/json-ld.tsx`):
+`Organization` on the homepage, `Service` on every service page, `Product`
+(with `Offer`, priced in whole MRU) on every software page, `BreadcrumbList`
+on every detail page — paired with a new visible `Breadcrumbs` component
+(`src/components/sections/breadcrumbs.tsx`), a real `<nav aria-label>`/`<ol>`
+trail, not decorative text. Every field is a real, already-known fact — no
+fabricated rating or review count (ADR-009's rule extended to structured
+data). `src/app/sitemap.ts` and `src/app/robots.ts` generate from the same
+`src/content/` modules the pages themselves render from, so a slug can never
+exist on one and be missing from the other; portfolio/software sitemap
+entries are empty today only because those catalogues are (ADR-024/025).
+
+**Not done:** a custom OpenGraph image — `next/og`'s Satori renderer has
+known Arabic letterform-shaping limitations, and a garbled share card for
+the default locale was judged worse than a text-only OG tag set. Revisit
+once a real brand mark exists.
+
+**Verified:** `npm run check` green. Live in the browser: `/sitemap.xml` and
+`/robots.txt` render correctly; a service page's canonical, hreflang,
+OpenGraph, `robots` meta, and both JSON-LD blocks confirmed via
+`document.querySelector`; `/admin` confirmed `noindex, nofollow`; `/en`
+homepage confirmed a fully English/translated title where it previously
+leaked Arabic.
+
+## ✅ Phase 15 — Accessibility *(complete, largely inherited)* — **M**
+
+Audited before writing anything, per ADR-031: `:focus-visible` styled
+globally (`globals.css`, "never remove it — see CLAUDE.md §6"), a
+skip-to-content link in the navbar, `Field` wiring `aria-describedby`/
+`aria-invalid`/`role="alert"` since Phase 01, correct heading hierarchy
+(`SectionHeader` always emits exactly one `h2` per section, hero sections one
+`h1`, card titles nest as `h3`), and `alt` text used correctly throughout
+(empty `alt=""` only where an image is redundant with adjacent visible text,
+real `alt` everywhere content-bearing). None of it needed rebuilding —
+CLAUDE.md's conventions had already forced it in earlier phases. The new
+`Breadcrumbs` component follows the same bar: a real `<ol>` of links with
+`aria-current="page"` on the active item, no chevron-mirroring logic needed
+since a `/` separator reads correctly in both directions under normal bidi
+text flow.
+
+## ✅ Phase 16 — Performance *(complete, largely inherited)* — **M**
+
+3D was already fully compliant with CLAUDE.md §9 from Phase 02: the only
+`next/dynamic`+`ssr:false` boundary in the codebase (`Hero3D`) is the sole
+entry point to the R3F layer, `useRenderTier` resolves once on mount and
+degrades to `static`/`reduced` for `prefers-reduced-motion`, `save-data`, low
+`deviceMemory`/`hardwareConcurrency`, WebGL failure, and coarse pointers
+(touch devices get the reduced tier regardless of reported specs — a battery/
+thermal call, not just a frame-rate one). `next/image` usage across the four
+files that use it was audited and is correct (explicit `fill` + real `alt`
+on content images, `alt=""` on redundant logos). Admin's Recharts usage was
+considered for a `next/dynamic` split but skipped — App Router already
+isolates it to the `/admin` route's own bundle, so it has zero cost on the
+public site's Core Web Vitals regardless. No caching gaps found: public
+routes are SSG by default, the two mutating API routes are correctly
+uncached. Net effect: no performance code changes were needed beyond what
+SEO/accessibility work already touched.
 
 ## Phase 17 — Testing — **M**
 
@@ -299,10 +395,43 @@ Dictionary parity across locales, locale routing and redirects, form
 validation, admin protection, order state transitions. E2E on the critical
 paths.
 
-## Phase 18 — Final polish — **M**
+## ⏳ Phase 18 — Final polish — **M**, mostly delivered
 
-404 and error states, loading states, empty states, micro-interaction pass,
-cross-browser check, full spec quality-gate review.
+Creative-direction pass, ADR-032. **Done:** 404 and error states (all five
+files — none existed before), loading state, empty states differentiated so
+three identical dashed boxes no longer stack on the homepage, and a
+micro-interaction/motion-hierarchy pass (the word-by-word reveal is now an
+`h1` device rather than firing on every `h2`; the hero reaches the display
+size the type scale was built for; navigation gained active-page marking and
+an overlay header). `npm run check` green — 53 tests, clean build.
+
+**Hero creative pass, ADR-033.** GSAP + ScrollTrigger added (cost raised
+against §9, accepted) for `HeroGlassPanels` — three optical glass slabs
+receding into depth on the inline-end side, with a scrubbed scroll exit, an
+idle sheen and cursor parallax, direction-flipped for RTL. Two generated
+originals in `public/hero/` (28KB + 3KB) carry the same idea below `xl`.
+Nothing was copied from the reference boards; the structure was taken and the
+violet palette rejected per §6/§7. **GSAP has exactly one consumer** — if a
+second never appears, reimplement in Motion and drop the dependency.
+
+**Not done, and why.** *The hero motion has never been watched running.* The
+preview browser ran with `visibilityState: "hidden"`, where
+`requestAnimationFrame` does not fire — and GSAP's ticker, R3F's render loop
+and Lenis are all rAF-driven. Structure, RTL sign-flipping and the CSS rest
+pose are verified; entrance timing, scrub feel, sheen speed and cursor depth
+are taste values that have not been seen and should be expected to want
+tuning. *Cross-browser check* — not run. The verification here
+was a production build driven through one Chromium-based automation surface;
+Safari and Firefox have not been touched, and the two things most likely to
+differ are untested in both: `mask-image` on `GridField` (still
+`-webkit-`-prefixed in Safari) and `svh` units in the hero and status
+screens. *Scroll-driven behaviour was not visually verified* — the preview
+pane in that session did not composite frames, so IntersectionObserver
+callbacks and scroll events were never delivered; `SiteHeader`'s transparent-
+to-solid transition is verified only as correct-by-construction, and needs a
+real browser pass. The static quality gate at 390 / 768 / 1440 did run
+clean in RTL: no horizontal overflow, correct 120px hero at `xl` with
+Arabic's 1.3 leading, one `h1` per page, zero dashed empty-state boxes.
 
 ---
 
@@ -312,10 +441,11 @@ These block completeness, not progress — the build proceeds with placeholders.
 
 | Needed | Blocks | Status |
 |---|---|---|
-| Logo / brand mark (SVG) | 3D hero, navbar identity | ❌ not supplied |
+| Logo / brand mark (SVG) | 3D hero, navbar identity | ✅ **supplied and implemented** — ADR-034 |
+| Satoshi + Tajawal webfonts | Brand-sheet typography | ⚠️ **stood in** — Cairo for Arabic, Manrope for Latin (ADR-036). Swap in the licensed originals via `src/lib/fonts.ts` alone |
+| French / English copy | Phases 03–07 | ✅ **done** — every content module is trilingual (ADR-036) |
 | Real portfolio work | Phase 05 credibility | ❌ not supplied |
 | Real testimonials | Phase 03 §09 | ❌ not supplied — will not be fabricated |
 | Authorised software catalogue | Phase 06 | ❌ not supplied |
-| French / English copy | Phases 03–07 | ❌ Arabic only for now |
 | Production database | Phase 08 deploy | ❌ SQLite in dev |
 | Deployment target | Phases 13–16 | ❌ undecided |

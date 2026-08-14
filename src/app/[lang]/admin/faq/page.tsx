@@ -8,7 +8,14 @@ import { deleteFaqAction } from "@/lib/admin/faq-actions";
 import { FaqForm } from "@/components/admin/faq-form";
 import { CreateTrigger, EditTrigger } from "@/components/admin/triggers";
 import { ConfirmDeleteButton } from "@/components/admin/confirm-delete-button";
-import { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@/components/ui/table";
+import {
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableHeaderCell,
+  TableCell,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 
 export async function generateMetadata(
@@ -20,7 +27,9 @@ export async function generateMetadata(
   return { title: `${dict.admin.faq.title} — ${dict.admin.title}` };
 }
 
-export default async function AdminFaqPage(props: PageProps<"/[lang]/admin/faq">) {
+export default async function AdminFaqPage(
+  props: PageProps<"/[lang]/admin/faq">,
+) {
   const { lang: locale } = await props.params;
   if (!isLocale(locale)) notFound();
   const dict = await getDictionaryFor(locale);
@@ -30,7 +39,10 @@ export default async function AdminFaqPage(props: PageProps<"/[lang]/admin/faq">
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold">{dict.admin.faq.title}</h1>
-        <FaqForm dict={dict} trigger={<CreateTrigger label={dict.admin.actions.create} />} />
+        <FaqForm
+          dict={dict}
+          trigger={<CreateTrigger label={dict.admin.actions.create} />}
+        />
       </div>
 
       <Table>
@@ -45,23 +57,34 @@ export default async function AdminFaqPage(props: PageProps<"/[lang]/admin/faq">
         <TableBody>
           {items.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={4} className="py-10 text-center text-text-subtle">
+              <TableCell
+                colSpan={4}
+                className="py-10 text-center text-text-subtle"
+              >
                 {dict.admin.actions.noResults}
               </TableCell>
             </TableRow>
           ) : (
             items.map((faq) => (
               <TableRow key={faq.id}>
-                <TableCell className="max-w-md font-medium">{faq.question}</TableCell>
+                <TableCell className="max-w-md font-medium">
+                  {faq.question}
+                </TableCell>
                 <TableCell>{faq.order}</TableCell>
                 <TableCell>
                   <Badge variant={faq.published ? "success" : "neutral"}>
-                    {faq.published ? dict.admin.actions.published : dict.admin.actions.unpublished}
+                    {faq.published
+                      ? dict.admin.actions.published
+                      : dict.admin.actions.unpublished}
                   </Badge>
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1">
-                    <FaqForm dict={dict} faq={faq} trigger={<EditTrigger label={dict.admin.actions.edit} />} />
+                    <FaqForm
+                      dict={dict}
+                      faq={faq}
+                      trigger={<EditTrigger label={dict.admin.actions.edit} />}
+                    />
                     <ConfirmDeleteButton
                       dict={dict}
                       label={`${dict.admin.actions.delete} ${faq.question}`}

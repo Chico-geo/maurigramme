@@ -5,7 +5,14 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { isLocale, localeDirection } from "@/i18n/config";
 import { getDictionaryFor } from "@/i18n/dictionaries";
 import { getOrderById } from "@/lib/services/order-catalog";
-import { updateOrderStatusAction, updateOrderNotesAction } from "@/lib/admin/order-actions";
+import {
+  updateOrderStatusAction,
+  updateOrderNotesAction,
+} from "@/lib/admin/order-actions";
+import {
+  confirmPaymentAction,
+  failPaymentAction,
+} from "@/lib/admin/payment-actions";
 import { orderStatuses } from "@/lib/schemas/order";
 import { formatPrice } from "@/lib/format-price";
 import { NotFoundError } from "@/lib/errors";
@@ -16,7 +23,14 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
-import { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@/components/ui/table";
+import {
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableHeaderCell,
+  TableCell,
+} from "@/components/ui/table";
 
 export async function generateMetadata(
   props: PageProps<"/[lang]/admin/orders/[id]">,
@@ -27,8 +41,23 @@ export async function generateMetadata(
   return { title: `${dict.admin.orders.title} — ${dict.admin.title}` };
 }
 
-const itemLabel = (item: Awaited<ReturnType<typeof getOrderById>>["items"][number]) =>
-  item.softwareProduct?.name ?? item.service?.title ?? item.servicePackage?.tier ?? "—";
+const itemLabel = (
+  item: Awaited<ReturnType<typeof getOrderById>>["items"][number],
+) =>
+  item.softwareProduct?.name ??
+  item.service?.title ??
+  item.servicePackage?.tier ??
+  "—";
+
+const paymentStatusBadge = {
+  PENDING: "neutral",
+  PROCESSING: "warning",
+  PAID: "success",
+  FAILED: "danger",
+  REFUNDED: "neutral",
+} as const;
+
+const settleablePaymentStatuses = ["PENDING", "PROCESSING"] as const;
 
 export default async function AdminOrderDetailPage(
   props: PageProps<"/[lang]/admin/orders/[id]">,
@@ -60,18 +89,26 @@ export default async function AdminOrderDetailPage(
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-mono text-2xl font-bold">{order.orderNumber}</h1>
-        <Badge variant="technical">{dict.admin.orders.statuses[order.status]}</Badge>
+        <Badge variant="technical">
+          {dict.admin.orders.statuses[order.status]}
+        </Badge>
       </div>
 
       <Card variant="outlined" padding="md">
-        <h2 className="text-sm font-medium text-text-subtle">{dict.admin.orders.customer}</h2>
+        <h2 className="text-sm font-medium text-text-subtle">
+          {dict.admin.orders.customer}
+        </h2>
         <p className="mt-2 font-medium">{order.user.name}</p>
         <p className="text-sm text-text-muted">{order.user.email}</p>
-        {order.user.phone && <p className="text-sm text-text-muted">{order.user.phone}</p>}
+        {order.user.phone && (
+          <p className="text-sm text-text-muted">{order.user.phone}</p>
+        )}
       </Card>
 
       <Card variant="outlined" padding="md">
-        <h2 className="text-sm font-medium text-text-subtle">{dict.admin.orders.items}</h2>
+        <h2 className="text-sm font-medium text-text-subtle">
+          {dict.admin.orders.items}
+        </h2>
         <Table className="mt-3">
           <TableHead>
             <TableRow>
@@ -83,25 +120,56 @@ export default async function AdminOrderDetailPage(
             {order.items.map((item) => (
               <TableRow key={item.id}>
                 <TableCell>{itemLabel(item)}</TableCell>
-                <TableCell className="font-mono text-xs">{formatPrice(item.subtotal, locale)}</TableCell>
+                <TableCell className="font-mono text-xs">
+                  {formatPrice(item.subtotal, locale)}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
-        <p className="mt-3 text-end font-mono text-lg text-accent-premium">{formatPrice(total, locale)}</p>
+        <p className="mt-3 text-end font-mono text-lg text-accent-premium">
+          {formatPrice(total, locale)}
+        </p>
       </Card>
 
       <Card variant="outlined" padding="md">
-        <h2 className="text-sm font-medium text-text-subtle">{dict.admin.orders.payments}</h2>
+        <h2 className="text-sm font-medium text-text-subtle">
+          {dict.admin.orders.payments}
+        </h2>
         {order.payments.length === 0 ? (
-          <p className="mt-2 text-sm text-text-subtle">{dict.admin.actions.noResults}</p>
+          <p className="mt-2 text-sm text-text-subtle">
+            {dict.admin.actions.noResults}
+          </p>
         ) : (
-          <ul className="mt-2 space-y-2">
+          <ul className="mt-2 space-y-3">
             {order.payments.map((p) => (
-              <li key={p.id} className="flex items-center justify-between text-sm">
+              <li
+                key={p.id}
+                className="flex flex-wrap items-center justify-between gap-2 text-sm"
+              >
                 <span className="text-text-muted">{p.provider}</span>
-                <Badge variant={p.status === "CONFIRMED" ? "success" : "neutral"}>{p.status}</Badge>
-                <span className="font-mono text-xs">{formatPrice(p.amount, locale)}</span>
+                <Badge variant={paymentStatusBadge[p.status]}>
+                  {dict.admin.orders.paymentStatuses[p.status]}
+                </Badge>
+                <span className="font-mono text-xs">
+                  {formatPrice(p.amount, locale)}
+                </span>
+                {settleablePaymentStatuses.includes(
+                  p.status as (typeof settleablePaymentStatuses)[number],
+                ) && (
+                  <div className="flex gap-2">
+                    <form action={confirmPaymentAction.bind(null, p.id)}>
+                      <Button type="submit" size="sm" variant="outline">
+                        {dict.admin.orders.confirmPayment}
+                      </Button>
+                    </form>
+                    <form action={failPaymentAction.bind(null, p.id)}>
+                      <Button type="submit" size="sm" variant="ghost">
+                        {dict.admin.orders.failPayment}
+                      </Button>
+                    </form>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -109,8 +177,13 @@ export default async function AdminOrderDetailPage(
       </Card>
 
       <Card variant="outlined" padding="md">
-        <h2 className="text-sm font-medium text-text-subtle">{dict.admin.orders.updateStatus}</h2>
-        <form action={updateOrderStatusAction.bind(null, order.id)} className="mt-3 flex items-end gap-3">
+        <h2 className="text-sm font-medium text-text-subtle">
+          {dict.admin.orders.updateStatus}
+        </h2>
+        <form
+          action={updateOrderStatusAction.bind(null, order.id)}
+          className="mt-3 flex items-end gap-3"
+        >
           <Field label={dict.admin.orders.status} className="w-56">
             <NativeSelect name="status" defaultValue={order.status}>
               {orderStatuses.map((s) => (
@@ -125,7 +198,10 @@ export default async function AdminOrderDetailPage(
       </Card>
 
       <Card variant="outlined" padding="md">
-        <form action={updateOrderNotesAction.bind(null, order.id)} className="space-y-3">
+        <form
+          action={updateOrderNotesAction.bind(null, order.id)}
+          className="space-y-3"
+        >
           <Field label={dict.admin.orders.notes}>
             <Textarea name="notes" defaultValue={order.notes ?? ""} rows={4} />
           </Field>
@@ -138,7 +214,12 @@ export default async function AdminOrderDetailPage(
       <Card variant="outlined" padding="md">
         <dl className="grid grid-cols-2 gap-3 text-sm">
           <dt className="text-text-subtle">{dict.admin.orders.date}</dt>
-          <dd>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(order.createdAt)}</dd>
+          <dd>
+            {new Intl.DateTimeFormat(locale, {
+              dateStyle: "medium",
+              timeStyle: "short",
+            }).format(order.createdAt)}
+          </dd>
         </dl>
       </Card>
     </div>

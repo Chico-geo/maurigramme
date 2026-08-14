@@ -265,11 +265,14 @@ enum PaymentProvider {
   MANUAL
   CARD
   LOCAL
+  /** Sandbox provider for development and tests only — never selectable in production. */
+  MOCK
 }
 
 enum PaymentStatus {
   PENDING
-  CONFIRMED
+  PROCESSING
+  PAID
   FAILED
   REFUNDED
 }
@@ -277,7 +280,14 @@ enum PaymentStatus {
 model Payment {
   id          String          @id @default(cuid())
   orderId     String
-  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /**
+   * `Restrict`, not `Cascade` (security-audit.md): a payment is a financial
+   * record, not a detail row that should silently vanish with its order.
+   * No order-delete path exists anywhere in the app today, so this changes
+   * no observed behavior — it just stops a future one from being able to
+   * destroy payment history by accident.
+   */
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
   provider    PaymentProvider
   status      PaymentStatus   @default(PENDING)
   amount      Int
@@ -287,6 +297,7 @@ model Payment {
   createdAt   DateTime        @default(now())
 
   @@index([orderId])
+  @@index([reference])
 }
 
 // ---------------------------------------------------------------------------

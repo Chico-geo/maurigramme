@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState, type ChangeEvent } from "react";
+import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { services } from "@/content/services";
 import { budgetRanges, deadlineOptions } from "@/content/request";
@@ -21,9 +22,21 @@ import { RequestSuccess } from "@/components/sections/request-success";
 
 const steps = ["contact", "project", "attachment"] as const;
 const contactFields = ["fullName", "email", "phone"] as const;
-const projectFields = ["service", "projectType", "budget", "deadline", "description"] as const;
+const projectFields = [
+  "service",
+  "projectType",
+  "budget",
+  "deadline",
+  "description",
+] as const;
 
-export function RequestForm({ dict }: { dict: Dictionary }) {
+export function RequestForm({
+  dict,
+  locale,
+}: {
+  dict: Dictionary;
+  locale: Locale;
+}) {
   const [state, formAction, isPending] = useActionState(submitProjectRequest, {
     status: "idle" as const,
   });
@@ -38,6 +51,7 @@ export function RequestForm({ dict }: { dict: Dictionary }) {
     const message = buildRequestMessage(state.data, dict, state.fileName);
     return (
       <RequestSuccess
+        locale={locale}
         dict={dict}
         message={message}
         fileName={state.fileName}
@@ -101,14 +115,21 @@ export function RequestForm({ dict }: { dict: Dictionary }) {
   }
 
   const activeErrorMessage =
-    state.status === "error"
-      ? state.fileError
-        ? dict.request.errors[state.fileError]
-        : dict.request.errors.generic
-      : null;
+    state.status === "rate_limited"
+      ? dict.request.errors.tooManyAttempts
+      : state.status === "error"
+        ? state.fileError
+          ? dict.request.errors[state.fileError]
+          : dict.request.errors.generic
+        : null;
 
   return (
-    <form ref={formRef} action={formAction} noValidate className="mx-auto max-w-2xl">
+    <form
+      ref={formRef}
+      action={formAction}
+      noValidate
+      className="mx-auto max-w-2xl"
+    >
       <ol className="flex items-center gap-2" aria-label={dict.request.title}>
         {steps.map((s, i) => (
           <li key={s} className="flex flex-1 items-center gap-2">
@@ -122,71 +143,152 @@ export function RequestForm({ dict }: { dict: Dictionary }) {
             >
               {i + 1}
             </span>
-            <span className={cn("hidden text-sm sm:block", i === step ? "text-text-primary" : "text-text-subtle")}>
+            <span
+              className={cn(
+                "hidden text-sm sm:block",
+                i === step ? "text-text-primary" : "text-text-subtle",
+              )}
+            >
               {dict.request.steps[s]}
             </span>
-            {i < steps.length - 1 && <span aria-hidden="true" className="h-px flex-1 bg-border-subtle" />}
+            {i < steps.length - 1 && (
+              <span
+                aria-hidden="true"
+                className="h-px flex-1 bg-border-subtle"
+              />
+            )}
           </li>
         ))}
       </ol>
       <p className="mt-3 text-sm text-text-subtle sm:hidden" aria-live="polite">
-        {dict.request.stepOf.replace("{current}", String(step + 1)).replace("{total}", String(steps.length))}
+        {dict.request.stepOf
+          .replace("{current}", String(step + 1))
+          .replace("{total}", String(steps.length))}
         {" — "}
         {dict.request.steps[steps[step]]}
       </p>
 
       <div className={cn("mt-10 space-y-5", step !== 0 && "hidden")}>
-        <Field label={dict.request.fields.fullName} required error={stepErrors.fullName}>
-          <Input name="fullName" autoComplete="name" placeholder={dict.request.placeholders.fullName} />
+        <Field
+          label={dict.request.fields.fullName}
+          required
+          error={stepErrors.fullName}
+        >
+          <Input
+            name="fullName"
+            autoComplete="name"
+            placeholder={dict.request.placeholders.fullName}
+          />
         </Field>
-        <Field label={dict.request.fields.email} required error={stepErrors.email}>
-          <Input type="email" name="email" autoComplete="email" placeholder={dict.request.placeholders.email} />
+        <Field
+          label={dict.request.fields.email}
+          required
+          error={stepErrors.email}
+        >
+          <Input
+            type="email"
+            name="email"
+            autoComplete="email"
+            placeholder={dict.request.placeholders.email}
+          />
         </Field>
-        <Field label={dict.request.fields.phone} required error={stepErrors.phone}>
-          <Input type="tel" name="phone" autoComplete="tel" placeholder={dict.request.placeholders.phone} />
+        <Field
+          label={dict.request.fields.phone}
+          required
+          error={stepErrors.phone}
+        >
+          <Input
+            type="tel"
+            name="phone"
+            autoComplete="tel"
+            placeholder={dict.request.placeholders.phone}
+          />
         </Field>
       </div>
 
       <div className={cn("mt-10 space-y-5", step !== 1 && "hidden")}>
-        <Field label={dict.request.fields.service} required error={stepErrors.service}>
+        <Field
+          label={dict.request.fields.service}
+          required
+          error={stepErrors.service}
+        >
           <NativeSelect name="service" defaultValue="">
-            <option value="" disabled>{dict.request.selectService}</option>
-            {services.map((s) => (
-              <option key={s.slug} value={s.slug}>{s.title}</option>
+            <option value="" disabled>
+              {dict.request.selectService}
+            </option>
+            {services[locale].map((s) => (
+              <option key={s.slug} value={s.slug}>
+                {s.title}
+              </option>
             ))}
           </NativeSelect>
         </Field>
-        <Field label={dict.request.fields.projectType} required error={stepErrors.projectType}>
+        <Field
+          label={dict.request.fields.projectType}
+          required
+          error={stepErrors.projectType}
+        >
           <NativeSelect name="projectType" defaultValue="">
-            <option value="" disabled>{dict.request.selectProjectType}</option>
+            <option value="" disabled>
+              {dict.request.selectProjectType}
+            </option>
             {websiteTypes.map((t) => (
-              <option key={t} value={t}>{dict.webDevelopment.types[t]}</option>
+              <option key={t} value={t}>
+                {dict.webDevelopment.types[t]}
+              </option>
             ))}
           </NativeSelect>
         </Field>
-        <Field label={dict.request.fields.budget} required error={stepErrors.budget}>
+        <Field
+          label={dict.request.fields.budget}
+          required
+          error={stepErrors.budget}
+        >
           <NativeSelect name="budget" defaultValue="">
-            <option value="" disabled>{dict.request.selectBudget}</option>
+            <option value="" disabled>
+              {dict.request.selectBudget}
+            </option>
             {budgetRanges.map((b) => (
-              <option key={b} value={b}>{dict.request.budgetRanges[b]}</option>
+              <option key={b} value={b}>
+                {dict.request.budgetRanges[b]}
+              </option>
             ))}
           </NativeSelect>
         </Field>
-        <Field label={dict.request.fields.deadline} required error={stepErrors.deadline}>
+        <Field
+          label={dict.request.fields.deadline}
+          required
+          error={stepErrors.deadline}
+        >
           <NativeSelect name="deadline" defaultValue="">
-            <option value="" disabled>{dict.request.selectDeadline}</option>
+            <option value="" disabled>
+              {dict.request.selectDeadline}
+            </option>
             {deadlineOptions.map((d) => (
-              <option key={d} value={d}>{dict.request.deadlineOptions[d]}</option>
+              <option key={d} value={d}>
+                {dict.request.deadlineOptions[d]}
+              </option>
             ))}
           </NativeSelect>
         </Field>
-        <Field label={dict.request.fields.description} required error={stepErrors.description}>
-          <Textarea name="description" placeholder={dict.request.placeholders.description} />
+        <Field
+          label={dict.request.fields.description}
+          required
+          error={stepErrors.description}
+        >
+          <Textarea
+            name="description"
+            placeholder={dict.request.placeholders.description}
+          />
         </Field>
       </div>
 
       <div className={cn("mt-10 space-y-6", step !== 2 && "hidden")}>
-        <Field label={dict.request.fields.file} helper={dict.request.fileHint} error={fileError ?? undefined}>
+        <Field
+          label={dict.request.fields.file}
+          helper={dict.request.fileHint}
+          error={fileError ?? undefined}
+        >
           <input
             type="file"
             name="file"
@@ -197,7 +299,9 @@ export function RequestForm({ dict }: { dict: Dictionary }) {
         </Field>
         {fileName && <p className="text-sm text-text-muted">📎 {fileName}</p>}
 
-        {step === 2 && <RequestReview dict={dict} data={reviewData} />}
+        {step === 2 && (
+          <RequestReview dict={dict} locale={locale} data={reviewData} />
+        )}
       </div>
 
       {activeErrorMessage && (
@@ -208,7 +312,11 @@ export function RequestForm({ dict }: { dict: Dictionary }) {
 
       <div className="mt-9 flex items-center justify-between gap-4">
         {step > 0 ? (
-          <Button type="button" variant="ghost" onClick={() => setStep((s) => s - 1)}>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setStep((s) => s - 1)}
+          >
             {dict.request.back}
           </Button>
         ) : (

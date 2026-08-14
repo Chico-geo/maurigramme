@@ -6,20 +6,31 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/layout/container";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { NavLinks } from "@/components/layout/nav-links";
+import { SiteHeader } from "@/components/layout/site-header";
 import { Wordmark } from "@/components/layout/wordmark";
 
 /**
  * Server component: only the drawer and the locale links need the client.
  * Keeping the shell on the server means the nav costs almost nothing in JS.
  */
-export function Navbar({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+export function Navbar({
+  locale,
+  dict,
+  /** Set on pages that open with a full-bleed hero — see `SiteHeader`. */
+  overlay = false,
+}: {
+  locale: Locale;
+  dict: Dictionary;
+  overlay?: boolean;
+}) {
   const items = primaryNav.map(({ key, href }) => ({
     href: `/${locale}${href}`,
     label: dict.nav[key],
   }));
 
   return (
-    <header className="sticky top-0 z-(--z-nav) border-b border-border-subtle bg-surface-base/85 backdrop-blur-md">
+    <SiteHeader overlay={overlay}>
       {/* First tab stop on every page. Parked above the viewport rather than
           `sr-only`: that utility leaves a 1px absolutely-positioned box at the
           inline-start edge, which overflows the document in RTL. `fixed` plus
@@ -45,18 +56,7 @@ export function Navbar({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         {/* Eight items in Arabic need real room; below xl they move into the
             drawer rather than being crushed or wrapped. */}
         <nav aria-label={dict.footer.navigation} className="hidden xl:block">
-          <ul className="flex items-center gap-1">
-            {items.map(({ href, label }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="rounded-md px-3 py-2 text-sm text-text-muted transition-colors duration-(--duration-fast) ease-(--ease-out-soft) hover:text-text-primary"
-                >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <NavLinks items={items} />
         </nav>
 
         <div className="flex items-center gap-3">
@@ -82,6 +82,6 @@ export function Navbar({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           </div>
         </div>
       </Container>
-    </header>
+    </SiteHeader>
   );
 }

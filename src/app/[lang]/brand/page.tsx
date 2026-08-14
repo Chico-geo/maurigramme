@@ -47,10 +47,23 @@ export default async function BrandPage() {
             </h2>
             <div className="flex flex-wrap items-end gap-12">
               <BrandMark title="MAURIGRAMME" className="w-40" />
-              <BrandMark showHorizon={false} className="w-24" />
-              <BrandMark showHorizon={false} className="w-10" />
+              <BrandMark className="w-24" />
+              <BrandMark className="w-10" />
               <div className="grid size-24 place-items-center rounded-lg bg-surface-raised">
-                <BrandMark showHorizon={false} className="w-12" />
+                <BrandMark className="w-12" />
+              </div>
+            </div>
+          </section>
+
+          <section className="border-t border-border-subtle py-14">
+            <h2 className="text-2xs mb-8 font-medium uppercase tracking-[0.18em] text-text-subtle">
+              One ink — embossing, watermarks, single-colour print
+            </h2>
+            <div className="flex flex-wrap items-end gap-12">
+              <BrandMark monochrome className="w-24 text-text-primary" />
+              <BrandMark monochrome className="w-24 text-accent-premium" />
+              <div className="grid size-32 place-items-center rounded-lg bg-bone">
+                <BrandMark monochrome className="w-16 text-obsidian" />
               </div>
             </div>
           </section>

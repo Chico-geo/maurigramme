@@ -9,7 +9,14 @@ import { formatPrice } from "@/lib/format-price";
 
 import { SearchBox } from "@/components/admin/search-box";
 import { Pagination } from "@/components/admin/pagination";
-import { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@/components/ui/table";
+import {
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableHeaderCell,
+  TableCell,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Field } from "@/components/ui/field";
@@ -33,7 +40,9 @@ const statusBadge = {
   CANCELLED: "danger",
 } as const;
 
-export default async function AdminOrdersPage(props: PageProps<"/[lang]/admin/orders">) {
+export default async function AdminOrdersPage(
+  props: PageProps<"/[lang]/admin/orders">,
+) {
   const { lang: locale } = await props.params;
   if (!isLocale(locale)) notFound();
   const dict = await getDictionaryFor(locale);
@@ -41,7 +50,8 @@ export default async function AdminOrdersPage(props: PageProps<"/[lang]/admin/or
   const sp = await props.searchParams;
   const q = typeof sp.q === "string" ? sp.q : undefined;
   const status = typeof sp.status === "string" ? sp.status : undefined;
-  const page = typeof sp.page === "string" ? Math.max(1, Number(sp.page) || 1) : 1;
+  const page =
+    typeof sp.page === "string" ? Math.max(1, Number(sp.page) || 1) : 1;
 
   const { items, totalPages } = await listOrdersAdmin({ q, status, page });
   const basePath = `/${locale}/admin/orders`;
@@ -88,13 +98,19 @@ export default async function AdminOrdersPage(props: PageProps<"/[lang]/admin/or
         <TableBody>
           {items.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={5} className="py-10 text-center text-text-subtle">
+              <TableCell
+                colSpan={5}
+                className="py-10 text-center text-text-subtle"
+              >
                 {dict.admin.actions.noResults}
               </TableCell>
             </TableRow>
           ) : (
             items.map((order) => {
-              const total = order.items.reduce((sum, item) => sum + item.subtotal, 0);
+              const total = order.items.reduce(
+                (sum, item) => sum + item.subtotal,
+                0,
+              );
               return (
                 <TableRow key={order.id}>
                   <TableCell>
@@ -107,9 +123,13 @@ export default async function AdminOrdersPage(props: PageProps<"/[lang]/admin/or
                   </TableCell>
                   <TableCell>{order.user.name}</TableCell>
                   <TableCell>
-                    <Badge variant={statusBadge[order.status]}>{dict.admin.orders.statuses[order.status]}</Badge>
+                    <Badge variant={statusBadge[order.status]}>
+                      {dict.admin.orders.statuses[order.status]}
+                    </Badge>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">{formatPrice(total, locale)}</TableCell>
+                  <TableCell className="font-mono text-xs">
+                    {formatPrice(total, locale)}
+                  </TableCell>
                   <TableCell className="text-text-muted">
                     {new Intl.DateTimeFormat(locale).format(order.createdAt)}
                   </TableCell>

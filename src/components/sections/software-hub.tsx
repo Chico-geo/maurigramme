@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/sections/empty-state";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { sections } from "@/content/homepage";
 
 export function SoftwareHub({
   locale,
@@ -19,7 +20,11 @@ export function SoftwareHub({
 }) {
   return (
     <Section id="software" className="bg-surface-raised">
-      <SectionHeader label={dict.nav.software} title={dict.software.title} body={dict.software.subtitle} />
+      <SectionHeader
+        label={dict.nav.software}
+        title={dict.software.title}
+        body={dict.software.subtitle}
+      />
 
       {/* Stated up front, not buried: this is a legal position, and it is also
           the reason the catalogue is empty rather than full of cheap keys. */}
@@ -36,11 +41,12 @@ export function SoftwareHub({
       <div className="mt-12">
         {softwareProducts.length === 0 ? (
           <EmptyState
-            title={softwareEmptyState.title}
-            body={softwareEmptyState.body}
-            cta={softwareEmptyState.cta}
+            variant="quiet"
+            title={softwareEmptyState[locale].title}
+            body={softwareEmptyState[locale].body}
+            cta={softwareEmptyState[locale].cta}
             href={`/${locale}/contact`}
-            label="قريباً"
+            label={sections[locale].comingSoonBadge}
           />
         ) : (
           <RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -48,12 +54,16 @@ export function SoftwareHub({
               <RevealItem key={product.slug}>
                 <Link href={`/${locale}/software/${product.slug}`}>
                   <Card variant="outlined" interactive className="h-full">
-                    <Badge variant="technical">{dict.software.categories[product.category]}</Badge>
+                    <Badge variant="technical">
+                      {dict.software.categories[product.category]}
+                    </Badge>
                     <CardTitle className="mt-4">{product.name}</CardTitle>
                     <dl className="mt-4 space-y-1.5 text-sm text-text-muted">
                       <div className="flex justify-between gap-4">
                         <dt>{dict.software.licenseLabel}</dt>
-                        <dd>{dict.software.licenseTypes[product.licenseType]}</dd>
+                        <dd>
+                          {dict.software.licenseTypes[product.licenseType]}
+                        </dd>
                       </div>
                       <div className="flex justify-between gap-4">
                         <dt>{dict.software.durationLabel}</dt>

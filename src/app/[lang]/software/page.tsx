@@ -4,11 +4,15 @@ import { ShieldCheck } from "lucide-react";
 import { isLocale } from "@/i18n/config";
 import { getDictionaryFor } from "@/i18n/dictionaries";
 import { softwareEmptyState, softwareProducts } from "@/content/software";
-import { parseSoftwareQuery, filterAndSortProducts } from "@/lib/filter-software";
+import {
+  parseSoftwareQuery,
+  filterAndSortProducts,
+} from "@/lib/filter-software";
+import { pageMetadata } from "@/lib/seo";
 
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { WhatsAppButton } from "@/components/layout/whatsapp-button";
+import { WhatsAppFloatingButton } from "@/components/whatsapp/whatsapp-floating-button";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { Container } from "@/components/layout/container";
 import { AnimatedText, SectionLabel } from "@/components/motion/animated-text";
@@ -16,6 +20,7 @@ import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { EmptyState } from "@/components/sections/empty-state";
 import { SoftwareFilters } from "@/components/sections/software-filters";
 import { ProductCard } from "@/components/sections/product-card";
+import { sections } from "@/content/homepage";
 
 export async function generateMetadata(
   props: PageProps<"/[lang]/software">,
@@ -23,10 +28,17 @@ export async function generateMetadata(
   const { lang: locale } = await props.params;
   if (!isLocale(locale)) return {};
   const dict = await getDictionaryFor(locale);
-  return { title: `${dict.software.title} — ${dict.meta.siteName}`, description: dict.software.subtitle };
+  return pageMetadata({
+    locale,
+    path: "/software",
+    title: dict.software.title,
+    description: dict.software.subtitle,
+  });
 }
 
-export default async function SoftwarePage(props: PageProps<"/[lang]/software">) {
+export default async function SoftwarePage(
+  props: PageProps<"/[lang]/software">,
+) {
   const { lang: locale } = await props.params;
   if (!isLocale(locale)) notFound();
 
@@ -53,7 +65,9 @@ export default async function SoftwarePage(props: PageProps<"/[lang]/software">)
               className="mt-5 max-w-2xl text-4xl font-bold leading-(--lh-tight) md:text-5xl lg:text-6xl"
             />
             <Reveal delay={0.15}>
-              <p className="mt-6 max-w-xl text-lg text-text-muted">{dict.software.subtitle}</p>
+              <p className="mt-6 max-w-xl text-lg text-text-muted">
+                {dict.software.subtitle}
+              </p>
             </Reveal>
 
             <Reveal delay={0.25} className="mt-8">
@@ -72,11 +86,11 @@ export default async function SoftwarePage(props: PageProps<"/[lang]/software">)
           <Container>
             {softwareProducts.length === 0 ? (
               <EmptyState
-                title={softwareEmptyState.title}
-                body={softwareEmptyState.body}
-                cta={softwareEmptyState.cta}
+                title={softwareEmptyState[locale].title}
+                body={softwareEmptyState[locale].body}
+                cta={softwareEmptyState[locale].cta}
                 href={`/${locale}/contact`}
-                label="قريباً"
+                label={sections[locale].comingSoonBadge}
               />
             ) : (
               <>
@@ -94,7 +108,11 @@ export default async function SoftwarePage(props: PageProps<"/[lang]/software">)
                     <RevealGroup className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                       {results.map((product) => (
                         <RevealItem key={product.slug}>
-                          <ProductCard product={product} locale={locale} dict={dict} />
+                          <ProductCard
+                            product={product}
+                            locale={locale}
+                            dict={dict}
+                          />
                         </RevealItem>
                       ))}
                     </RevealGroup>
@@ -107,7 +125,7 @@ export default async function SoftwarePage(props: PageProps<"/[lang]/software">)
       </main>
 
       <Footer locale={locale} dict={dict} />
-      <WhatsAppButton label={dict.cta.whatsapp} />
+      <WhatsAppFloatingButton label={dict.cta.whatsapp} locale={locale} />
     </>
   );
 }

@@ -13,7 +13,7 @@ export function buildRequestMessage(
   dict: Dictionary,
   fileName: string | null,
 ): string {
-  const service = services.find((s) => s.slug === data.service);
+  const service = services.ar.find((s) => s.slug === data.service);
 
   const lines = [
     "السلام عليكم، أرغب في تقديم طلب مشروع جديد عبر MAURIGRAMME:",

@@ -108,11 +108,14 @@ export function Scene({ tier }: { tier: RenderTier }) {
           // `frames={1}` bakes once — the rig is static, so re-rendering the
           // cube map every frame would cost a great deal for no change.
           <Environment resolution={128} frames={1}>
+            {/* Keyed to the brand gold rather than the champagne UI accent —
+                a polished gold surface mostly reflects its environment, so
+                this light is what decides the metal's colour. */}
             <Lightformer
               intensity={2.2}
               position={[-3, 2, 2]}
               scale={[6, 6, 1]}
-              color="#E2C79A"
+              color="#D4AF6A"
             />
             <Lightformer
               intensity={1.1}

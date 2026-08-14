@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionaryFor } from "@/i18n/dictionaries";
+import { pageMetadata } from "@/lib/seo";
 
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { WhatsAppButton } from "@/components/layout/whatsapp-button";
+import { WhatsAppFloatingButton } from "@/components/whatsapp/whatsapp-floating-button";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { Container } from "@/components/layout/container";
 import { AnimatedText, SectionLabel } from "@/components/motion/animated-text";
@@ -18,7 +19,12 @@ export async function generateMetadata(
   const { lang: locale } = await props.params;
   if (!isLocale(locale)) return {};
   const dict = await getDictionaryFor(locale);
-  return { title: `${dict.request.title} — ${dict.meta.siteName}`, description: dict.request.subtitle };
+  return pageMetadata({
+    locale,
+    path: "/request",
+    title: dict.request.title,
+    description: dict.request.subtitle,
+  });
 }
 
 export default async function RequestPage(props: PageProps<"/[lang]/request">) {
@@ -44,19 +50,21 @@ export default async function RequestPage(props: PageProps<"/[lang]/request">) {
                 className="mx-auto mt-5 max-w-xl text-4xl font-bold leading-(--lh-tight) md:text-5xl"
               />
               <Reveal delay={0.15}>
-                <p className="mx-auto mt-5 max-w-md text-lg text-text-muted">{dict.request.subtitle}</p>
+                <p className="mx-auto mt-5 max-w-md text-lg text-text-muted">
+                  {dict.request.subtitle}
+                </p>
               </Reveal>
             </div>
 
             <div className="mt-14">
-              <RequestForm dict={dict} />
+              <RequestForm dict={dict} locale={locale} />
             </div>
           </Container>
         </section>
       </main>
 
       <Footer locale={locale} dict={dict} />
-      <WhatsAppButton label={dict.cta.whatsapp} />
+      <WhatsAppFloatingButton label={dict.cta.whatsapp} locale={locale} />
     </>
   );
 }

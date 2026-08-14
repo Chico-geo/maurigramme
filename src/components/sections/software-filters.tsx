@@ -52,7 +52,12 @@ export function SoftwareFilters({
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <select name="category" defaultValue={query.category ?? ""} aria-label={dict.software.categoryLabel} className={selectClasses}>
+        <select
+          name="category"
+          defaultValue={query.category ?? ""}
+          aria-label={dict.software.categoryLabel}
+          className={selectClasses}
+        >
           <option value="">{dict.software.allCategories}</option>
           {softwareCategories.map((c) => (
             <option key={c} value={c}>
@@ -61,7 +66,12 @@ export function SoftwareFilters({
           ))}
         </select>
 
-        <select name="license" defaultValue={query.license ?? ""} aria-label={dict.software.licenseLabel} className={selectClasses}>
+        <select
+          name="license"
+          defaultValue={query.license ?? ""}
+          aria-label={dict.software.licenseLabel}
+          className={selectClasses}
+        >
           <option value="">{dict.software.anyLicense}</option>
           {licenseTypes.map((l) => (
             <option key={l} value={l}>
@@ -70,7 +80,12 @@ export function SoftwareFilters({
           ))}
         </select>
 
-        <select name="duration" defaultValue={query.duration ?? ""} aria-label={dict.software.durationLabel} className={selectClasses}>
+        <select
+          name="duration"
+          defaultValue={query.duration ?? ""}
+          aria-label={dict.software.durationLabel}
+          className={selectClasses}
+        >
           <option value="">{dict.software.anyDuration}</option>
           {durations.map((d) => (
             <option key={d} value={d}>
@@ -79,7 +94,12 @@ export function SoftwareFilters({
           ))}
         </select>
 
-        <select name="sort" defaultValue={query.sort ?? "relevance"} aria-label={dict.software.sortLabel} className={selectClasses}>
+        <select
+          name="sort"
+          defaultValue={query.sort ?? "relevance"}
+          aria-label={dict.software.sortLabel}
+          className={selectClasses}
+        >
           {sortOptions.map((s) => (
             <option key={s} value={s}>
               {dict.software.sort[s]}
@@ -114,7 +134,9 @@ export function SoftwareFilters({
 
         <div className="ms-auto flex gap-2">
           <Button asChild variant="ghost" size="sm">
-            <Link href={`/${locale}/software`}>{dict.software.clearFilters}</Link>
+            <Link href={`/${locale}/software`}>
+              {dict.software.clearFilters}
+            </Link>
           </Button>
           <Button type="submit" size="sm">
             {dict.software.filterLabel}

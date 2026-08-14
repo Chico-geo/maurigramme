@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/config";
 import { faq } from "@/content/homepage";
 import { Section, SectionHeader } from "@/components/sections/section";
 import { Reveal } from "@/components/motion/reveal";
@@ -12,10 +13,12 @@ export function ServiceFaq({
   label,
   title,
   body,
+  locale,
 }: {
   label: string;
   title: string;
   body: string;
+  locale: Locale;
 }) {
   return (
     <Section id="faq" className="bg-surface-raised">
@@ -23,8 +26,12 @@ export function ServiceFaq({
         <SectionHeader label={label} title={title} body={body} />
 
         <Reveal delay={0.1}>
-          <AccordionRoot type="single" collapsible className="border-t border-border-subtle">
-            {faq.map(({ question, answer }, i) => (
+          <AccordionRoot
+            type="single"
+            collapsible
+            className="border-t border-border-subtle"
+          >
+            {faq[locale].map(({ question, answer }, i) => (
               <AccordionItem key={i} value={`faq-${i}`}>
                 <AccordionTrigger>{question}</AccordionTrigger>
                 <AccordionContent>{answer}</AccordionContent>

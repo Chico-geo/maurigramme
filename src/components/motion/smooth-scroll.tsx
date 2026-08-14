@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
+import { registerLenis } from "@/lib/lenis-registry";
 
 /**
  * Lenis smooth scroll.
@@ -34,8 +35,13 @@ export function SmoothScroll() {
     };
     frame = requestAnimationFrame(raf);
 
+    // Published so scroll-driven consumers can sync to Lenis's own tick
+    // instead of trailing it by a frame — see `@/lib/lenis-registry`.
+    registerLenis(lenis);
+
     return () => {
       cancelAnimationFrame(frame);
+      registerLenis(null);
       lenis.destroy();
     };
   }, []);

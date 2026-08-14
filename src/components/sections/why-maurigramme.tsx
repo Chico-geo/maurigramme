@@ -1,18 +1,19 @@
-import { pillars } from "@/content/homepage";
+import type { Locale } from "@/i18n/config";
+import { pillars, sections } from "@/content/homepage";
 import { Section, SectionHeader } from "@/components/sections/section";
 import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 
-export function WhyMaurigramme() {
+export function WhyMaurigramme({ locale }: { locale: Locale }) {
   return (
     <Section id="why" className="bg-surface-raised">
       <SectionHeader
-        label="لماذا نحن"
-        title="ثلاث ركائز نُحاسَب عليها"
+        label={sections[locale].why.label}
+        title={sections[locale].why.title}
         align="center"
       />
 
       <RevealGroup className="mt-14 grid gap-6 lg:grid-cols-3">
-        {pillars.map(({ key, label, title, body }) => (
+        {pillars[locale].map(({ key, label, title, body }) => (
           <RevealItem key={key}>
             <article className="group relative h-full overflow-hidden rounded-lg border border-border-subtle bg-surface-base p-8 transition-colors duration-(--duration-normal) hover:border-border-accent md:p-10">
               {/* The Latin label is a typographic device, not a translation —

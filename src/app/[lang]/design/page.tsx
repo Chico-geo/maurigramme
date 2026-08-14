@@ -16,7 +16,12 @@ import {
   AccordionRoot,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { TabsContent, TabsList, TabsRoot, TabsTrigger } from "@/components/ui/tabs";
+import {
+  TabsContent,
+  TabsList,
+  TabsRoot,
+  TabsTrigger,
+} from "@/components/ui/tabs";
 import { InteractiveDemo } from "./interactive-demo";
 
 /** Internal verification surface for the design system. Never indexed. */
@@ -25,7 +30,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="border-t border-border-subtle py-14">
       <h2 className="text-2xs mb-8 font-medium uppercase tracking-[0.18em] text-text-subtle">
@@ -48,7 +59,11 @@ const accents = [
   ["accent-premium", "bg-accent-premium", "8.9:1"],
   ["accent-premium-deep", "bg-accent-premium-deep", "6.2:1"],
   ["accent-technical", "bg-accent-technical", "6.6:1"],
-  ["accent-technical-deep", "bg-accent-technical-deep", "3.1:1 — structural only"],
+  [
+    "accent-technical-deep",
+    "bg-accent-technical-deep",
+    "3.1:1 — structural only",
+  ],
 ] as const;
 
 const typeScale = [
@@ -80,7 +95,9 @@ export default async function DesignSystemPage() {
         <Container>
           <div className="py-14">
             <Badge variant="placeholder">Internal</Badge>
-            <h1 className="mt-4 text-4xl font-bold">MAURIGRAMME design system</h1>
+            <h1 className="mt-4 text-4xl font-bold">
+              MAURIGRAMME design system
+            </h1>
             <p className="mt-3 max-w-prose text-lg text-text-muted">
               Every token and primitive, rendered. Switch locale to verify RTL.
             </p>
@@ -89,8 +106,13 @@ export default async function DesignSystemPage() {
           <Section title="Surfaces">
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               {surfaces.map(([name, bg]) => (
-                <div key={name} className={`${bg} rounded-md border border-border-subtle p-6`}>
-                  <span className="font-mono text-xs text-text-muted">{name}</span>
+                <div
+                  key={name}
+                  className={`${bg} rounded-md border border-border-subtle p-6`}
+                >
+                  <span className="font-mono text-xs text-text-muted">
+                    {name}
+                  </span>
                 </div>
               ))}
             </div>
@@ -102,7 +124,9 @@ export default async function DesignSystemPage() {
                 <div key={name} className="flex items-center gap-4">
                   <div className={`${bg} size-12 shrink-0 rounded-md`} />
                   <div>
-                    <div className="font-mono text-sm text-text-primary">{name}</div>
+                    <div className="font-mono text-sm text-text-primary">
+                      {name}
+                    </div>
                     <div className="text-sm text-text-subtle">{ratio}</div>
                   </div>
                 </div>
@@ -113,11 +137,16 @@ export default async function DesignSystemPage() {
           <Section title="Type scale">
             <div className="flex flex-col gap-5">
               {typeScale.map(([token, cls, role]) => (
-                <div key={token} className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+                <div
+                  key={token}
+                  className="flex flex-wrap items-baseline gap-x-6 gap-y-1"
+                >
                   <span className="w-28 shrink-0 font-mono text-xs text-text-subtle">
                     {token}
                   </span>
-                  <span className={`${cls} font-semibold`}>{dict.meta.tagline}</span>
+                  <span className={`${cls} font-semibold`}>
+                    {dict.meta.tagline}
+                  </span>
                   <span className="text-sm text-text-subtle">{role}</span>
                 </div>
               ))}
@@ -216,8 +245,12 @@ export default async function DesignSystemPage() {
                   className="group cursor-pointer rounded-md border border-border-subtle p-4"
                 >
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-medium text-text-primary">{name}</span>
-                    <span className="font-mono text-xs text-text-subtle">{value}</span>
+                    <span className="font-medium text-text-primary">
+                      {name}
+                    </span>
+                    <span className="font-mono text-xs text-text-subtle">
+                      {value}
+                    </span>
                   </div>
                   <p className="mt-1 text-sm text-text-subtle">{use}</p>
                   <div

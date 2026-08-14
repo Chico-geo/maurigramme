@@ -24,7 +24,11 @@ export function ProductFaq({
         <SectionHeader label={dict.software.faqLabel} title={product.name} />
 
         <Reveal delay={0.1}>
-          <AccordionRoot type="single" collapsible className="border-t border-border-subtle">
+          <AccordionRoot
+            type="single"
+            collapsible
+            className="border-t border-border-subtle"
+          >
             {product.faq.map(({ question, answer }, i) => (
               <AccordionItem key={i} value={`faq-${i}`}>
                 <AccordionTrigger>{question}</AccordionTrigger>

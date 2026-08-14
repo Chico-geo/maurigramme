@@ -1,8 +1,14 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import { useRef } from "react";
-import { processSteps } from "@/content/homepage";
+import type { Locale } from "@/i18n/config";
+import { processSteps, sections } from "@/content/homepage";
 import { Section, SectionHeader } from "@/components/sections/section";
 import { RevealItem, RevealGroup } from "@/components/motion/reveal";
 
@@ -14,7 +20,7 @@ import { RevealItem, RevealGroup } from "@/components/motion/reveal";
  * RTL it must grow from the right, so `transform-origin` follows the reading
  * direction rather than being pinned to `left`.
  */
-export function Process({ label }: { label: string }) {
+export function Process({ label, locale }: { label: string; locale: Locale }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
@@ -23,14 +29,18 @@ export function Process({ label }: { label: string }) {
     offset: ["start 75%", "end 60%"],
   });
 
-  const scale = useTransform(scrollYProgress, [0, 1], reduced ? [1, 1] : [0, 1]);
+  const scale = useTransform(
+    scrollYProgress,
+    [0, 1],
+    reduced ? [1, 1] : [0, 1],
+  );
 
   return (
     <Section id="process">
       <SectionHeader
         label={label}
-        title="خمس مراحل واضحة، بلا مفاجآت"
-        body="تعرف من البداية أين وصل مشروعك وما الخطوة التالية. لا صندوق أسود ولا انتظار بلا تفسير."
+        title={sections[locale].process.title}
+        body={sections[locale].process.body}
       />
 
       <div ref={ref} className="relative mt-16">
@@ -46,8 +56,11 @@ export function Process({ label }: { label: string }) {
           className="absolute inset-x-0 top-6 hidden h-px origin-[left] bg-accent-premium lg:block rtl:origin-[right]"
         />
 
-        <RevealGroup className="grid gap-10 lg:grid-cols-5 lg:gap-6" stagger={0.09}>
-          {processSteps.map(({ number, title, body }) => (
+        <RevealGroup
+          className="grid gap-10 lg:grid-cols-5 lg:gap-6"
+          stagger={0.09}
+        >
+          {processSteps[locale].map(({ number, title, body }) => (
             <RevealItem key={number} className="relative">
               <span className="relative z-(--z-raised) inline-grid size-12 place-items-center rounded-pill border border-border-strong bg-surface-base font-mono text-sm text-accent-premium">
                 {number}

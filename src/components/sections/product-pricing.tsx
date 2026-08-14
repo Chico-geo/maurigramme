@@ -1,13 +1,11 @@
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { SoftwareProduct } from "@/content/software";
-import { whatsappLink, whatsappMessages } from "@/content/site";
 import { formatPrice } from "@/lib/format-price";
 import { Section, SectionHeader } from "@/components/sections/section";
 import { Reveal } from "@/components/motion/reveal";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { MagneticButton } from "@/components/ui/magnetic-button";
+import { WhatsAppButton } from "@/components/whatsapp/whatsapp-button";
 
 export function ProductPricing({
   product,
@@ -30,38 +28,44 @@ export function ProductPricing({
           <dl className="mt-5 space-y-2.5 text-sm text-text-muted">
             <div className="flex justify-between gap-4">
               <dt>{dict.software.licenseLabel}</dt>
-              <dd className="text-text-primary">{dict.software.licenseTypes[product.licenseType]}</dd>
+              <dd className="text-text-primary">
+                {dict.software.licenseTypes[product.licenseType]}
+              </dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt>{dict.software.durationLabel}</dt>
-              <dd className="text-text-primary">{dict.software.durations[product.duration]}</dd>
+              <dd className="text-text-primary">
+                {dict.software.durations[product.duration]}
+              </dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt>{dict.software.availabilityLabel}</dt>
-              <dd className="text-text-primary">{dict.software.availability[product.availability]}</dd>
+              <dd className="text-text-primary">
+                {dict.software.availability[product.availability]}
+              </dd>
             </div>
           </dl>
 
           {product.availability === "in-stock" ? (
-            <MagneticButton asChild size="lg" className="mt-7 w-full">
-              <a
-                href={whatsappLink(whatsappMessages.softwarePurchase(product.name))}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {dict.software.buyNow}
-              </a>
-            </MagneticButton>
+            <WhatsAppButton
+              locale={locale}
+              context={{ type: "softwarePurchase", name: product.name }}
+              size="lg"
+              magnetic
+              className="mt-7 w-full"
+            >
+              {dict.software.buyNow}
+            </WhatsAppButton>
           ) : (
-            <Button asChild size="lg" variant="technical" className="mt-7 w-full">
-              <a
-                href={whatsappLink(whatsappMessages.softwareInquiry(product.name))}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {dict.software.inquireWhatsapp}
-              </a>
-            </Button>
+            <WhatsAppButton
+              locale={locale}
+              context={{ type: "softwareInquiry", name: product.name }}
+              size="lg"
+              variant="technical"
+              className="mt-7 w-full"
+            >
+              {dict.software.inquireWhatsapp}
+            </WhatsAppButton>
           )}
         </Card>
       </Reveal>

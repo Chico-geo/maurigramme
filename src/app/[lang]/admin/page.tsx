@@ -17,7 +17,9 @@ export async function generateMetadata(
   return { title: `${dict.admin.nav.dashboard} — ${dict.admin.title}` };
 }
 
-export default async function AdminDashboardPage(props: PageProps<"/[lang]/admin">) {
+export default async function AdminDashboardPage(
+  props: PageProps<"/[lang]/admin">,
+) {
   const { lang: locale } = await props.params;
   if (!isLocale(locale)) notFound();
 
@@ -29,11 +31,26 @@ export default async function AdminDashboardPage(props: PageProps<"/[lang]/admin
       <h1 className="text-2xl font-bold">{dict.admin.nav.dashboard}</h1>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <StatCard label={dict.admin.dashboard.revenue} value={formatPrice(stats.revenue, locale)} />
-        <StatCard label={dict.admin.dashboard.ordersCount} value={stats.ordersCount} />
-        <StatCard label={dict.admin.dashboard.customersCount} value={stats.customersCount} />
-        <StatCard label={dict.admin.dashboard.projectsCount} value={stats.projectsCount} />
-        <StatCard label={dict.admin.dashboard.requestsCount} value={stats.requestsCount} />
+        <StatCard
+          label={dict.admin.dashboard.revenue}
+          value={formatPrice(stats.revenue, locale)}
+        />
+        <StatCard
+          label={dict.admin.dashboard.ordersCount}
+          value={stats.ordersCount}
+        />
+        <StatCard
+          label={dict.admin.dashboard.customersCount}
+          value={stats.customersCount}
+        />
+        <StatCard
+          label={dict.admin.dashboard.projectsCount}
+          value={stats.projectsCount}
+        />
+        <StatCard
+          label={dict.admin.dashboard.requestsCount}
+          value={stats.requestsCount}
+        />
         <StatCard
           label={dict.admin.dashboard.softwareSales}
           value={formatPrice(stats.softwareSales.revenue, locale)}

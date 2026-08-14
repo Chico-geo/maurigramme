@@ -14,11 +14,16 @@ export function ServiceRelatedWork({
   locale: Locale;
   dict: Dictionary;
 }) {
-  const related = portfolioItems.filter((item) => item.service === service.slug);
+  const related = portfolioItems.filter(
+    (item) => item.service === service.slug,
+  );
 
   return (
     <Section id="related-work">
-      <SectionHeader label={dict.services.portfolioLabel} title={service.title} />
+      <SectionHeader
+        label={dict.services.portfolioLabel}
+        title={service.title}
+      />
 
       <div className="mt-12">
         <PortfolioGrid

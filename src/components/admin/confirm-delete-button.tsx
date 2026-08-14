@@ -3,7 +3,12 @@
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { ModalRoot, ModalTrigger, ModalContent, ModalClose } from "@/components/ui/modal";
+import {
+  ModalRoot,
+  ModalTrigger,
+  ModalContent,
+  ModalClose,
+} from "@/components/ui/modal";
 import { IconButton } from "@/components/ui/icon-button";
 import { Button } from "@/components/ui/button";
 
@@ -41,10 +46,12 @@ export function ConfirmDeleteButton({
             variant="outline"
             className="border-status-danger text-status-danger hover:bg-status-danger/10"
             disabled={isPending}
-            onClick={() => startTransition(async () => {
-              await action();
-              setOpen(false);
-            })}
+            onClick={() =>
+              startTransition(async () => {
+                await action();
+                setOpen(false);
+              })
+            }
           >
             {isPending ? dict.admin.actions.saving : dict.admin.actions.delete}
           </Button>

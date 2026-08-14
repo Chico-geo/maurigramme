@@ -25,7 +25,10 @@ export function LanguageSwitcher({
   const rest = pathname.split("/").slice(2).join("/");
 
   return (
-    <nav aria-label={label} className={cn("flex items-center gap-1", className)}>
+    <nav
+      aria-label={label}
+      className={cn("flex items-center gap-1", className)}
+    >
       <Globe className="size-4 text-text-subtle" aria-hidden="true" />
       {locales.map((locale) => (
         <Link

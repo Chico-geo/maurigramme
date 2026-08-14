@@ -41,7 +41,14 @@ function makeSprite() {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  const g = ctx.createRadialGradient(
+    size / 2,
+    size / 2,
+    0,
+    size / 2,
+    size / 2,
+    size / 2,
+  );
   g.addColorStop(0, "rgba(255,255,255,1)");
   g.addColorStop(0.4, "rgba(255,255,255,0.5)");
   g.addColorStop(1, "rgba(255,255,255,0)");

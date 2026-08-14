@@ -4,13 +4,12 @@ import type { Locale } from "@/i18n/config";
 import { localeDirection } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Service } from "@/content/services";
-import { whatsappLink, whatsappMessages } from "@/content/site";
 import { serviceIcons } from "@/components/sections/services-grid";
 import { Container } from "@/components/layout/container";
 import { AnimatedText, SectionLabel } from "@/components/motion/animated-text";
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
-import { MagneticButton } from "@/components/ui/magnetic-button";
+import { WhatsAppServiceCTA } from "@/components/whatsapp/whatsapp-service-cta";
 
 export function ServiceHero({
   service,
@@ -59,20 +58,18 @@ export function ServiceHero({
         </div>
 
         <Reveal delay={0.15}>
-          <p className="mt-7 max-w-2xl text-lg text-text-muted">{service.summary}</p>
+          <p className="mt-7 max-w-2xl text-lg text-text-muted">
+            {service.summary}
+          </p>
         </Reveal>
 
         <Reveal delay={0.25}>
           <div className="mt-10 flex flex-wrap items-center gap-4">
-            <MagneticButton asChild size="lg">
-              <a
-                href={whatsappLink(whatsappMessages.service(service.title))}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {dict.cta.whatsapp}
-              </a>
-            </MagneticButton>
+            <WhatsAppServiceCTA
+              locale={locale}
+              serviceName={service.title}
+              label={dict.cta.whatsapp}
+            />
             <Button asChild size="lg" variant="outline">
               <a href="#packages">{dict.services.packagesLabel}</a>
             </Button>

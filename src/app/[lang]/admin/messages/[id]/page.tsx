@@ -73,8 +73,13 @@ export default async function AdminMessageDetailPage(
       </Card>
 
       <Card variant="outlined" padding="md">
-        <h2 className="text-sm font-medium text-text-subtle">{dict.admin.orders.status}</h2>
-        <form action={updateMessageStatusAction.bind(null, message.id)} className="mt-3 flex items-end gap-3">
+        <h2 className="text-sm font-medium text-text-subtle">
+          {dict.admin.orders.status}
+        </h2>
+        <form
+          action={updateMessageStatusAction.bind(null, message.id)}
+          className="mt-3 flex items-end gap-3"
+        >
           <Field label={dict.admin.orders.status} className="w-56">
             <NativeSelect name="status" defaultValue={message.status}>
               {messageStatuses.map((s) => (

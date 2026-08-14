@@ -8,7 +8,14 @@ import { deleteTestimonialAction } from "@/lib/admin/testimonial-actions";
 import { TestimonialForm } from "@/components/admin/testimonial-form";
 import { CreateTrigger, EditTrigger } from "@/components/admin/triggers";
 import { ConfirmDeleteButton } from "@/components/admin/confirm-delete-button";
-import { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell } from "@/components/ui/table";
+import {
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableHeaderCell,
+  TableCell,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 
 export async function generateMetadata(
@@ -32,7 +39,10 @@ export default async function AdminTestimonialsPage(
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold">{dict.admin.testimonials.title}</h1>
-        <TestimonialForm dict={dict} trigger={<CreateTrigger label={dict.admin.actions.create} />} />
+        <TestimonialForm
+          dict={dict}
+          trigger={<CreateTrigger label={dict.admin.actions.create} />}
+        />
       </div>
 
       <Table>
@@ -48,7 +58,10 @@ export default async function AdminTestimonialsPage(
         <TableBody>
           {items.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={5} className="py-10 text-center text-text-subtle">
+              <TableCell
+                colSpan={5}
+                className="py-10 text-center text-text-subtle"
+              >
                 {dict.admin.actions.noResults}
               </TableCell>
             </TableRow>
@@ -57,10 +70,14 @@ export default async function AdminTestimonialsPage(
               <TableRow key={t.id}>
                 <TableCell className="font-medium">{t.author}</TableCell>
                 <TableCell className="text-text-muted">{t.role}</TableCell>
-                <TableCell className="max-w-sm truncate text-text-muted">{t.quote}</TableCell>
+                <TableCell className="max-w-sm truncate text-text-muted">
+                  {t.quote}
+                </TableCell>
                 <TableCell>
                   <Badge variant={t.published ? "success" : "neutral"}>
-                    {t.published ? dict.admin.actions.published : dict.admin.actions.unpublished}
+                    {t.published
+                      ? dict.admin.actions.published
+                      : dict.admin.actions.unpublished}
                   </Badge>
                 </TableCell>
                 <TableCell>

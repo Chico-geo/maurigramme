@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import type { Locale } from "@/i18n/config";
+import {
+  portfolioCategoryLabels,
+  type PortfolioCategory,
+} from "@/content/showcase";
 
 /**
  * Real links, not buttons with `onClick` — the filter is shareable and
@@ -15,7 +19,7 @@ export function PortfolioFilter({
   filterLabel,
 }: {
   locale: Locale;
-  categories: readonly string[];
+  categories: readonly PortfolioCategory[];
   active: string | undefined;
   allLabel: string;
   filterLabel: string;
@@ -49,7 +53,7 @@ export function PortfolioFilter({
               aria-current={active === category ? "true" : undefined}
               className={pill(active === category)}
             >
-              {category}
+              {portfolioCategoryLabels[locale][category]}
             </Link>
           </li>
         ))}

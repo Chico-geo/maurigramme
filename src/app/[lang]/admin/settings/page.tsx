@@ -17,7 +17,9 @@ export async function generateMetadata(
   return { title: `${dict.admin.settings.title} — ${dict.admin.title}` };
 }
 
-export default async function AdminSettingsPage(props: PageProps<"/[lang]/admin/settings">) {
+export default async function AdminSettingsPage(
+  props: PageProps<"/[lang]/admin/settings">,
+) {
   const { lang: locale } = await props.params;
   if (!isLocale(locale)) notFound();
   const dict = await getDictionaryFor(locale);

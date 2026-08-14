@@ -2,6 +2,8 @@ import { testimonials, testimonialsEmptyState } from "@/content/showcase";
 import { Section, SectionHeader } from "@/components/sections/section";
 import { EmptyState } from "@/components/sections/empty-state";
 import { RevealGroup, RevealItem } from "@/components/motion/reveal";
+import type { Locale } from "@/i18n/config";
+import { sections } from "@/content/homepage";
 
 /**
  * Testimonials.
@@ -11,21 +13,19 @@ import { RevealGroup, RevealItem } from "@/components/motion/reveal";
  * thing that could go on this page. The empty state explains the absence,
  * which is more persuasive than fake enthusiasm anyway.
  */
-export function Testimonials() {
+export function Testimonials({ locale }: { locale: Locale }) {
+  const copy = sections[locale].testimonials;
   return (
     <Section id="testimonials">
-      <SectionHeader
-        label="آراء العملاء"
-        title="نفضّل الصمت على شهادة غير حقيقية"
-        align="center"
-      />
+      <SectionHeader label={copy.label} title={copy.title} align="center" />
 
       <div className="mt-12">
         {testimonials.length === 0 ? (
           <EmptyState
-            title={testimonialsEmptyState.title}
-            body={testimonialsEmptyState.body}
-            label="لم تُنشر بعد"
+            variant="statement"
+            title={testimonialsEmptyState[locale].title}
+            body={testimonialsEmptyState[locale].body}
+            label={copy.badge}
           />
         ) : (
           <RevealGroup className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -37,7 +37,9 @@ export function Testimonials() {
                   </blockquote>
                   <figcaption className="mt-6 border-t border-border-subtle pt-5">
                     <span className="block font-medium">{author}</span>
-                    <span className="block text-sm text-text-subtle">{role}</span>
+                    <span className="block text-sm text-text-subtle">
+                      {role}
+                    </span>
                   </figcaption>
                 </figure>
               </RevealItem>

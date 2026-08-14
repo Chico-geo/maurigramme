@@ -3,13 +3,24 @@
 import { useActionState, useEffect, useRef } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { upsertFaqAction, type FaqFormState } from "@/lib/admin/faq-actions";
-import { ModalRoot, ModalTrigger, ModalContent, ModalClose } from "@/components/ui/modal";
+import {
+  ModalRoot,
+  ModalTrigger,
+  ModalContent,
+  ModalClose,
+} from "@/components/ui/modal";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
-type FaqRecord = { id: string; question: string; answer: string; order: number; published: boolean };
+type FaqRecord = {
+  id: string;
+  question: string;
+  answer: string;
+  order: number;
+  published: boolean;
+};
 
 const initialState: FaqFormState = { status: "idle" };
 
@@ -43,7 +54,12 @@ export function FaqForm({
             <Input name="question" defaultValue={faq?.question} required />
           </Field>
           <Field label={dict.admin.faq.answer} required>
-            <Textarea name="answer" defaultValue={faq?.answer} rows={4} required />
+            <Textarea
+              name="answer"
+              defaultValue={faq?.answer}
+              rows={4}
+              required
+            />
           </Field>
           <Field label={dict.admin.faq.order}>
             <Input name="order" type="number" defaultValue={faq?.order ?? 0} />
@@ -71,7 +87,12 @@ export function FaqForm({
                 {dict.admin.actions.cancel}
               </Button>
             </ModalClose>
-            <ModalClose ref={closeRef} className="hidden" tabIndex={-1} aria-hidden="true" />
+            <ModalClose
+              ref={closeRef}
+              className="hidden"
+              tabIndex={-1}
+              aria-hidden="true"
+            />
             <Button type="submit" disabled={isPending}>
               {isPending ? dict.admin.actions.saving : dict.admin.actions.save}
             </Button>

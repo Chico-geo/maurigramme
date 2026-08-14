@@ -1,4 +1,5 @@
 import { BrandMark } from "@/components/brand/brand-mark";
+import { GridField } from "@/components/brand/grid-field";
 import { cn } from "@/lib/cn";
 
 /**
@@ -13,21 +14,15 @@ import { cn } from "@/lib/cn";
 export function SceneFallback({ className }: { className?: string }) {
   return (
     <div
-      className={cn("relative isolate grid h-full w-full place-items-center", className)}
+      className={cn(
+        "relative isolate grid h-full w-full place-items-center",
+        className,
+      )}
       aria-hidden="true"
     >
-      {/* The digital grid the identity sits on. Masked to a soft vignette so
-          it reads as depth rather than as a visible texture. */}
-      <div
-        className="absolute inset-0 opacity-[0.16]"
-        style={{
-          backgroundImage:
-            "linear-gradient(var(--color-hairline) 1px, transparent 1px), linear-gradient(90deg, var(--color-hairline) 1px, transparent 1px)",
-          backgroundSize: "56px 56px",
-          maskImage:
-            "radial-gradient(ellipse 70% 60% at 50% 45%, #000 30%, transparent 78%)",
-        }}
-      />
+      {/* Slightly denser than the shared default: this one sits behind the
+          hero copy and has to survive the scrim laid over it. */}
+      <GridField cell={56} origin="50% 45%" className="opacity-[0.16]" />
 
       {/* Warm key light from upper-left, matching the mark's own gradient. */}
       <div
@@ -46,10 +41,7 @@ export function SceneFallback({ className }: { className?: string }) {
         }}
       />
 
-      <BrandMark
-        showHorizon={false}
-        className="relative w-[min(46%,22rem)] drop-shadow-[0_24px_60px_rgb(0_0_0/0.65)]"
-      />
+      <BrandMark className="relative w-[min(46%,22rem)] drop-shadow-[0_24px_60px_rgb(0_0_0/0.65)]" />
     </div>
   );
 }

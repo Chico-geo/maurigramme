@@ -1,6 +1,14 @@
 "use client";
 
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
 import type { Locale } from "@/i18n/config";
 import { formatPrice } from "@/lib/format-price";
 import { Card } from "@/components/ui/card";
@@ -21,13 +29,21 @@ export function RevenueChart({
       <h2 className="text-sm font-medium text-text-primary">{title}</h2>
 
       {data.length === 0 ? (
-        <p className="mt-8 text-center text-sm text-text-subtle">{noDataLabel}</p>
+        <p className="mt-8 text-center text-sm text-text-subtle">
+          {noDataLabel}
+        </p>
       ) : (
         <div className="mt-4 h-64">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={[...data]}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-hairline)" />
-              <XAxis dataKey="date" tick={{ fontSize: 11, fill: "var(--color-text-subtle)" }} />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="var(--color-hairline)"
+              />
+              <XAxis
+                dataKey="date"
+                tick={{ fontSize: 11, fill: "var(--color-text-subtle)" }}
+              />
               <YAxis
                 tick={{ fontSize: 11, fill: "var(--color-text-subtle)" }}
                 tickFormatter={(v: number) => formatPrice(v, locale)}
@@ -42,7 +58,13 @@ export function RevenueChart({
                   fontSize: 12,
                 }}
               />
-              <Line type="monotone" dataKey="revenue" stroke="var(--color-accent-premium)" strokeWidth={2} dot={false} />
+              <Line
+                type="monotone"
+                dataKey="revenue"
+                stroke="var(--color-accent-premium)"
+                strokeWidth={2}
+                dot={false}
+              />
             </LineChart>
           </ResponsiveContainer>
         </div>

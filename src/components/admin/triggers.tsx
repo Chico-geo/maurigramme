@@ -12,7 +12,10 @@ import { IconButton } from "@/components/ui/icon-button";
  * screen: `Slot` clones its props onto the *immediate* child, which must
  * forward them all the way down to a real DOM element).
  */
-export function CreateTrigger({ label, ...props }: { label: string } & ComponentProps<"button">) {
+export function CreateTrigger({
+  label,
+  ...props
+}: { label: string } & ComponentProps<"button">) {
   return (
     <Button {...props}>
       <Plus aria-hidden="true" className="size-4" />
@@ -21,7 +24,10 @@ export function CreateTrigger({ label, ...props }: { label: string } & Component
   );
 }
 
-export function EditTrigger({ label, ...props }: { label: string } & ComponentProps<"button">) {
+export function EditTrigger({
+  label,
+  ...props
+}: { label: string } & ComponentProps<"button">) {
   return (
     <IconButton label={label} variant="ghost" size="sm" {...props}>
       <Pencil aria-hidden="true" className="size-4" />

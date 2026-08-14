@@ -19,6 +19,14 @@
   --color-sand: #c8a878;
   --color-sand-deep: #a98b5c;
 
+  /* The gold from the supplied brand sheet, and the interface's accent.
+     These were briefly two different golds — the mark on `gold`, every
+     control on `sand` — which put two near-but-unequal golds side by side on
+     the same screen. There was no contrast argument for the split: measured
+     against the three shipping surfaces, brand gold clears 9.67 / 9.12 / 7.96,
+     ahead of sand's 8.90 / 8.39 / 7.32. One gold, and it is the brand's. */
+  --color-gold: #d4af6a;
+
   /* --- Emerald (technical accent) --- */
   --color-emerald-soft: #18a879;
   --color-emerald-deep: #0f6b4f;
@@ -56,7 +64,7 @@
   --breakpoint-3xl: 120rem; /* 1920 */
 
   /* --- Type families ---------------------------------------------------- */
-  --font-arabic: var(--font-plex-arabic), system-ui, sans-serif;
+  --font-arabic: var(--font-arabic-face), system-ui, sans-serif;
   --font-latin: var(--font-manrope), system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 
@@ -90,7 +98,7 @@
   --color-text-on-accent: var(--color-obsidian);
 
   /* Accents. `-deep` is structural only: 2.5:1, it must never carry text. */
-  --color-accent-premium: var(--color-sand);
+  --color-accent-premium: var(--color-gold); /* 7.96:1 worst surface */
   --color-accent-premium-bright: var(--color-champagne);
   --color-accent-premium-deep: var(--color-sand-deep);
   --color-accent-technical: var(--color-emerald-soft);
@@ -340,6 +348,110 @@
   to {
     height: 0;
     opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   Liquid glass
+   One control, in one section, sitting over the closing video. §6 rejects
+   "glassmorphism everywhere" — this is the exception that proves it, and it
+   only earns its place because there is genuinely moving imagery behind it
+   for the panel to refract. Do not reach for it on a flat surface.
+   ========================================================================== */
+
+.mg-liquid-glass {
+  position: relative;
+  overflow: hidden;
+  border: none;
+  /* Barely there. The backdrop does the work; this only keeps the glass from
+     disappearing entirely against the darkest frames of the loop. */
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.12);
+
+  /* NOTE: the blur is applied with Tailwind's `backdrop-blur-*` utility at the
+     call site, not here. Written as a plain `backdrop-filter` declaration in
+     this file it is silently dropped by Lightning CSS — verified in the built
+     stylesheet, where the shipped rule contained background, border, position,
+     overflow and box-shadow but no filter at all, while the equivalent utility
+     class resolved correctly on the same page. If you move it back here,
+     check the compiled CSS rather than the source. */
+}
+
+/* The rim. A gradient border drawn as a masked ring rather than a `border`,
+   so it can be bright at the top and bottom edges and vanish at the sides —
+   which is how a real bevelled edge catches a light source above it. */
+.mg-liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.45) 0%,
+    rgb(255 255 255 / 0.15) 20%,
+    rgb(255 255 255 / 0) 40%,
+    rgb(255 255 255 / 0) 60%,
+    rgb(255 255 255 / 0.15) 80%,
+    rgb(255 255 255 / 0.45) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* `backdrop-filter` is what makes this glass rather than a grey box. Where it
+   is unsupported the panel would read as a flat wash over video, so it falls
+   back to a solid surface that is legible on its own. */
+@supports not (backdrop-filter: blur(6px)) {
+  .mg-liquid-glass {
+    background: rgb(8 8 8 / 0.72);
+  }
+}
+
+/* Route arrival. Deliberately **opacity only, never transform**, which is the
+   opposite of this file's usual advice and worth the explanation.
+
+   `template.tsx` wraps the whole page, and that subtree contains three
+   `position: fixed` elements — the skip-to-content link, the WhatsApp button
+   and the toast viewport. A non-`none` transform on an ancestor becomes the
+   containing block for its fixed descendants, so animating a translate here
+   would re-anchor all three to the template instead of the viewport for the
+   length of the animation: the floating button would jump to the foot of the
+   document, and the skip link would land at document top rather than viewport
+   top, sending keyboard focus somewhere invisible. Opacity creates a stacking
+   context but *not* a containing block, so fixed positioning is untouched.
+
+   The LCP cost is smaller than it looks. An element is ineligible for LCP
+   only at opacity *exactly* zero, so the paint is recorded as soon as the
+   fade starts moving — roughly one frame, not the full duration. Still kept
+   short, because the page is genuinely invisible until the animation begins
+   and a long fade would widen that window on a busy main thread. */
+@keyframes mg-page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Indeterminate progress sweep. Travels along the reading direction — a bar
+   that runs left-to-right in Arabic reads as backwards, so the x-axis offset
+   is multiplied by `--mg-dir` rather than hardcoded (CLAUDE.md §8).
+   `transform` only: no width or offset animation. */
+@keyframes mg-sweep {
+  0% {
+    transform: translateX(calc(var(--mg-dir, 1) * -100%)) scaleX(0.35);
+  }
+  50% {
+    transform: translateX(0) scaleX(0.75);
+  }
+  100% {
+    transform: translateX(calc(var(--mg-dir, 1) * 100%)) scaleX(0.35);
   }
 }
 

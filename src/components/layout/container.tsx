@@ -13,6 +13,9 @@ export function Container({
   ...props
 }: ComponentProps<"div"> & { width?: keyof typeof widths }) {
   return (
-    <div className={cn("mx-auto w-full px-5 md:px-8", widths[width], className)} {...props} />
+    <div
+      className={cn("mx-auto w-full px-5 md:px-8", widths[width], className)}
+      {...props}
+    />
   );
 }

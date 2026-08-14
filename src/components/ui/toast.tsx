@@ -17,7 +17,9 @@ type ToastTone = "info" | "success" | "danger";
 
 type Toast = { id: number; tone: ToastTone; message: string };
 
-const ToastCtx = createContext<((tone: ToastTone, message: string) => void) | null>(null);
+const ToastCtx = createContext<
+  ((tone: ToastTone, message: string) => void) | null
+>(null);
 
 export function useToast() {
   const push = useContext(ToastCtx);
@@ -84,9 +86,16 @@ export function ToastProvider({
                 "animate-[mg-slide-in-start_var(--duration-normal)_var(--ease-out-expo)]",
               )}
             >
-              <Icon className={cn("mt-0.5 size-5 shrink-0", className)} aria-hidden="true" />
+              <Icon
+                className={cn("mt-0.5 size-5 shrink-0", className)}
+                aria-hidden="true"
+              />
               <p className="flex-1 text-sm text-text-primary">{message}</p>
-              <IconButton label={dismissLabel} size="sm" onClick={() => dismiss(id)}>
+              <IconButton
+                label={dismissLabel}
+                size="sm"
+                onClick={() => dismiss(id)}
+              >
                 <X aria-hidden="true" />
               </IconButton>
             </div>

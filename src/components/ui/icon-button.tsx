@@ -19,7 +19,8 @@ const iconButton = cva(
         solid: "bg-surface-overlay text-text-primary hover:bg-surface-inset",
         outline:
           "border border-border-strong text-text-muted hover:text-accent-premium hover:border-accent-premium",
-        ghost: "text-text-muted hover:bg-surface-overlay hover:text-text-primary",
+        ghost:
+          "text-text-muted hover:bg-surface-overlay hover:text-text-primary",
       },
       // Never smaller than 44px on touch — see CLAUDE.md §9.
       size: {
