@@ -1,4 +1,4 @@
-import type { Dictionary } from "@/i18n/dictionaries";
+﻿import type { Dictionary } from "@/i18n/dictionaries";
 import type { Service } from "@/content/services";
 import { Container } from "@/components/layout/container";
 import { AnimatedText } from "@/components/motion/animated-text";
@@ -21,7 +21,7 @@ export function ServiceCta({
         <AnimatedText
           text={dict.services.ctaTitle.replace("{service}", service.title)}
           as="h2"
-          className="mx-auto max-w-2xl text-3xl font-bold leading-(--lh-tight) md:text-4xl"
+          className="mx-auto max-w-2xl text-3xl font-semibold leading-(--lh-tight) md:text-4xl"
         />
 
         <Reveal delay={0.15}>

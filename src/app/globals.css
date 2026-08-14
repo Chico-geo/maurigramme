@@ -167,6 +167,21 @@
   --text-7xl: 7.5rem; /* 120 — hero, xl screens */
 }
 
+/* Optical weight: heavier as type gets *smaller*, not larger.
+   A weight that reads as confident at 16px reads as shouting at 120px —
+   stroke thickness scales with the type, so the same nominal weight gains
+   enormous visual mass at display size. Headings therefore step *down*:
+
+     ≤ 2xl (28px)   font-semibold      card and UI titles
+     3xl–4xl        font-semibold      section headings
+     5xl and above  font-medium        page and hero display
+
+   In practice that is `font-semibold lg:font-medium` on any heading that
+   reaches `text-5xl`, and plain `font-semibold` on the rest. Nothing
+   public-facing uses `font-bold`; if a heading looks weak, the fix is size
+   or spacing, not weight. Admin chrome is exempt — it is dense UI at
+   `text-2xl`, where bold still reads as a label rather than a statement. */
+
 @layer base {
   :root {
     /* Latin defaults. Overridden for Arabic immediately below. */

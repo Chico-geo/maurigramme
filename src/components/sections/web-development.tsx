@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { Section } from "@/components/sections/section";
@@ -12,7 +12,7 @@ import { BrowserMockup } from "@/components/sections/browser-mockup";
 /**
  * Browser mockup in slight 3D perspective.
  *
- * The chrome is always LTR — a URL bar is a piece of software UI, and Arabic
+ * The chrome is always LTR â€” a URL bar is a piece of software UI, and Arabic
  * browsers render it left-to-right too. Mirroring it would be wrong, which is
  * why this is one of the few places `dir="ltr"` is set explicitly.
  */
@@ -33,7 +33,7 @@ export function WebDevelopment({
 
           {/* Quiet rise, matching `SectionHeader`. */}
           <Reveal delay={0.04}>
-            <h2 className="mt-5 text-3xl font-bold md:text-4xl">
+            <h2 className="mt-5 text-3xl font-semibold md:text-4xl">
               {dict.webDevelopment.title}
             </h2>
           </Reveal>

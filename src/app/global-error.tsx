@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { defaultLocale, localeDirection, localeTag } from "@/i18n/config";
 import { errorMessages } from "@/content/error-messages";
@@ -9,7 +9,7 @@ import "./globals.css";
  * Last-resort boundary: catches failures in the root layout itself.
  *
  * Because `[lang]/layout.tsx` *is* this app's root layout, a failure there
- * means no `<html>`/`<body>` was ever emitted — so this file has to supply
+ * means no `<html>`/`<body>` was ever emitted â€” so this file has to supply
  * them, and import `globals.css` on its own.
  *
  * Kept deliberately dependency-light. `StatusScreen`, `Container` and
@@ -18,7 +18,7 @@ import "./globals.css";
  * the way to showing the visitor a readable message. This is the one place in
  * the codebase where inline structure beats composition.
  *
- * The locale segment is unavailable this far up, so it falls back to Arabic —
+ * The locale segment is unavailable this far up, so it falls back to Arabic â€”
  * the default locale and the design baseline.
  */
 export default function GlobalError({
@@ -43,7 +43,7 @@ export default function GlobalError({
               {copy.code}
             </p>
 
-            <h1 className="mx-auto mt-6 max-w-2xl text-3xl font-bold leading-(--lh-tight) md:text-4xl">
+            <h1 className="mx-auto mt-6 max-w-2xl text-3xl font-semibold leading-(--lh-tight) md:text-4xl">
               {copy.title}
             </h1>
 

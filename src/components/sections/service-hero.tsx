@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { localeDirection } from "@/i18n/config";
@@ -52,7 +52,7 @@ export function ServiceHero({
             <AnimatedText
               text={service.title}
               as="h1"
-              className="mt-4 max-w-3xl text-4xl font-bold leading-(--lh-tight) md:text-5xl lg:text-6xl"
+              className="mt-4 max-w-3xl text-4xl font-semibold lg:font-medium leading-(--lh-tight) md:text-5xl lg:text-6xl"
             />
           </div>
         </div>

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 import { Container } from "@/components/layout/container";
 import { GridField } from "@/components/brand/grid-field";
 import { BrandMark } from "@/components/brand/brand-mark";
@@ -9,7 +9,7 @@ import { BrandMark } from "@/components/brand/brand-mark";
  * Deliberately not a card on an empty page. A dead end is still MAURIGRAMME,
  * so it stands in the same world as the hero and the closing CTA: the same
  * masked grid, the same pooled key light, the same mark. What changes is only
- * the message — the visitor should feel they are still inside the site, not
+ * the message â€” the visitor should feel they are still inside the site, not
  * looking at the server's own error output.
  *
  * Plain presentational markup with no server-only imports, so the client-side
@@ -22,7 +22,7 @@ export function StatusScreen({
   children,
   footnote,
 }: {
-  /** Short marker — "404", "Error". Set in mono, the site's technical voice. */
+  /** Short marker â€” "404", "Error". Set in mono, the site's technical voice. */
   code: string;
   title: string;
   body: string;
@@ -61,7 +61,7 @@ export function StatusScreen({
           {code}
         </p>
 
-        <h1 className="mx-auto mt-6 max-w-2xl text-3xl font-bold leading-(--lh-tight) md:text-4xl lg:text-5xl">
+        <h1 className="mx-auto mt-6 max-w-2xl text-3xl font-semibold lg:font-medium leading-(--lh-tight) md:text-4xl lg:text-5xl">
           {title}
         </h1>
 

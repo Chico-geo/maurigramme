@@ -45,7 +45,7 @@ export default async function ServicesPage() {
             <AnimatedText
               text={dict.services.title}
               as="h1"
-              className="mt-5 max-w-2xl text-4xl font-bold leading-(--lh-tight) md:text-5xl lg:text-6xl"
+              className="mt-5 max-w-2xl text-4xl font-semibold lg:font-medium leading-(--lh-tight) md:text-5xl lg:text-6xl"
             />
             <Reveal delay={0.15}>
               <p className="mt-6 max-w-xl text-lg text-text-muted">

@@ -97,16 +97,27 @@ export function HeroGlassPanels({
           );
         });
 
-        // 3 — Scroll exit. The cascade spreads and recedes as the hero
-        // leaves, so the section hands off rather than simply scrolling away.
-        gsap.to(panels, {
-          z: -260,
-          y: -70,
-          x: 130 * sign,
-          rotationX: 16,
-          autoAlpha: 0.15,
-          stagger: 0.06,
+        // 3 — Scroll exit. The whole cascade recedes as the hero leaves, so
+        // the section hands off rather than simply scrolling away.
+        //
+        // **Applied to the stage, not the panels.** It used to animate the
+        // panels directly, which put it in a fight with the entrance above:
+        // both tweens owned `z`/`y`/`x`/`rotationX`/`autoAlpha` on the same
+        // elements, and a scrubbed ScrollTrigger samples its start values when
+        // it is created — mid-entrance — so it captured `autoAlpha: 0` and
+        // pinned the first panel there. Its 0.06 stagger meant panel 01 alone
+        // stayed invisible while 02 and 03 came in. Moving it up one level
+        // gives each tween its own target and removes the whole class of bug.
+        // `rotationX`/`rotationY` on the stage belong to the cursor parallax
+        // below, so this deliberately does not touch them.
+        gsap.to(stageEl, {
+          z: -180,
+          y: -60,
+          autoAlpha: 0.2,
           ease: "none",
+          // Nothing is applied until the visitor actually scrolls, so this
+          // cannot pre-empt the entrance.
+          immediateRender: false,
           scrollTrigger: {
             trigger: rootEl,
             start: "top top",
