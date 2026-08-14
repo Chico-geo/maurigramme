@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Locale } from "@/i18n/config";
@@ -63,7 +63,7 @@ export function ProductHero({
             <AnimatedText
               text={product.name}
               as="h1"
-              className="mt-4 max-w-2xl text-4xl font-semibold lg:font-medium leading-(--lh-tight) md:text-5xl"
+              className="mt-4 max-w-2xl text-[length:var(--text-display-sm)] font-semibold lg:font-medium leading-(--lh-tight)"
             />
           </div>
         </div>

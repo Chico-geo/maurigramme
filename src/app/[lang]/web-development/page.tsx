@@ -57,7 +57,7 @@ export default async function WebDevelopmentPage(
                 <AnimatedText
                   text={dict.webDevelopment.title}
                   as="h1"
-                  className="mt-5 text-4xl font-semibold lg:font-medium leading-(--lh-tight) md:text-5xl lg:text-6xl"
+                  className="mt-5 text-[length:var(--text-display-sm)] font-semibold lg:font-medium leading-(--lh-tight)"
                 />
 
                 <Reveal delay={0.15}>

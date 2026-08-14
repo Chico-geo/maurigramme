@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { finalCta } from "@/content/homepage";
 import { Container } from "@/components/layout/container";
@@ -17,7 +17,7 @@ import { WhatsAppButton } from "@/components/whatsapp/whatsapp-button";
  * the same job. The video carries it alone now.
  *
  * The scrim is the one thing kept. The footage is a night sky over a band of
- * lit flowers, and that band lands exactly where the buttons sit â€” bone-white
+ * lit flowers, and that band lands exactly where the buttons sit — bone-white
  * text straight onto it would fail contrast on the bright frames. It is
  * weighted to the bottom, where the light actually is, rather than flattening
  * the whole frame.
@@ -50,7 +50,7 @@ export function FinalCta({ locale }: { locale: Locale }) {
         <AnimatedText
           text={copy.headline}
           as="h2"
-          className="mx-auto mt-10 max-w-3xl text-4xl font-semibold lg:font-medium leading-(--lh-tight) drop-shadow-[0_2px_20px_rgb(0_0_0/0.55)] md:text-5xl lg:text-6xl"
+          className="mx-auto mt-10 max-w-3xl text-[length:var(--text-display-sm)] font-semibold lg:font-medium leading-(--lh-tight) drop-shadow-[0_2px_20px_rgb(0_0_0/0.55)]"
         />
 
         <Reveal delay={0.2}>
@@ -66,7 +66,7 @@ export function FinalCta({ locale }: { locale: Locale }) {
             {/* The primary action keeps its solid brand fill. Two glass panels
                 side by side over moving footage would leave the page with no
                 fixed point, and this is the one control the section exists
-                for â€” it should not depend on what frame is behind it. */}
+                for — it should not depend on what frame is behind it. */}
             <MagneticButton asChild size="lg">
               <Link href={`/${locale}/request`}>{copy.primary}</Link>
             </MagneticButton>
@@ -78,7 +78,7 @@ export function FinalCta({ locale }: { locale: Locale }) {
               variant="ghost"
               // `backdrop-blur-md` is a utility rather than part of
               // `.mg-liquid-glass` because Lightning CSS drops a hand-written
-              // `backdrop-filter` from `globals.css` â€” see the note there.
+              // `backdrop-filter` from `globals.css` — see the note there.
               className="mg-liquid-glass rounded-pill px-8 text-text-primary backdrop-blur-md hover:bg-white/10 hover:text-text-primary"
             >
               {copy.whatsapp}

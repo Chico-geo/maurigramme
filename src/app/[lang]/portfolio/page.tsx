@@ -69,7 +69,7 @@ export default async function PortfolioPage(
             <AnimatedText
               text={dict.portfolio.title}
               as="h1"
-              className="mt-5 max-w-2xl text-4xl font-semibold lg:font-medium leading-(--lh-tight) md:text-5xl lg:text-6xl"
+              className="mt-5 max-w-2xl text-[length:var(--text-display-sm)] font-semibold lg:font-medium leading-(--lh-tight)"
             />
             <Reveal delay={0.15}>
               <p className="mt-6 max-w-xl text-lg text-text-muted">

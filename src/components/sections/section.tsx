@@ -1,4 +1,4 @@
-﻿import type { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Container } from "@/components/layout/container";
 import { SectionLabel } from "@/components/motion/animated-text";
 import { Reveal } from "@/components/motion/reveal";
@@ -51,7 +51,7 @@ export function SectionHeader({
 
       {/* A quiet rise, not the hero's word-by-word cascade.
           The cascade is the loudest text device the site has, and it was
-          firing on every `h2` â€” roughly ten times on the homepage alone,
+          firing on every `h2` — roughly ten times on the homepage alone,
           which turns emphasis into wallpaper and makes each section announce
           itself as importantly as the hero. Reserving it for `h1` restores
           the hierarchy: the page opens with a cascade, and every heading

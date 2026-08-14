@@ -47,7 +47,7 @@ export default async function RequestPage(props: PageProps<"/[lang]/request">) {
               <AnimatedText
                 text={dict.request.title}
                 as="h1"
-                className="mx-auto mt-5 max-w-xl text-4xl font-semibold lg:font-medium leading-(--lh-tight) md:text-5xl"
+                className="mx-auto mt-5 max-w-xl text-[length:var(--text-display-sm)] font-semibold lg:font-medium leading-(--lh-tight)"
               />
               <Reveal delay={0.15}>
                 <p className="mx-auto mt-5 max-w-md text-lg text-text-muted">

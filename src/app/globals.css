@@ -167,6 +167,29 @@
   --text-7xl: 7.5rem; /* 120 — hero, xl screens */
 }
 
+/* --- Fluid display sizes ------------------------------------------------
+   Discrete breakpoint steps (`lg:text-6xl xl:text-7xl`) only ever respond to
+   viewport *width*. A wide-but-short laptop therefore got the largest size in
+   the scale with the least room to put it — the hero headline ran to three
+   lines and pushed its own subtitle below the fold.
+
+   These clamp on both axes. `min(vw, vh)` means the type backs off when either
+   dimension is tight, so it is the height of the window, not just its width,
+   that decides how big the headline is allowed to be. The `rem` floor keeps it
+   legible on small screens; the `rem` ceiling stops it running away on a
+   large monitor.
+
+   Arabic sits at the same sizes but with far looser leading (`--lh-tight` is
+   1.3 against Latin's 1.1), so it occupies noticeably more vertical space at
+   any given size — another reason the ceiling is conservative. */
+@theme {
+  /* Homepage hero. Was a hard 120px from `xl`; now 36 → 72px. */
+  --text-display: clamp(2.25rem, min(5vw, 9vh), 4.5rem);
+
+  /* Page heroes and the closing CTA — one step down from the homepage. */
+  --text-display-sm: clamp(2rem, min(4.2vw, 7.5vh), 3.75rem);
+}
+
 /* Optical weight: heavier as type gets *smaller*, not larger.
    A weight that reads as confident at 16px reads as shouting at 120px —
    stroke thickness scales with the type, so the same nominal weight gains

@@ -1,4 +1,4 @@
-﻿import type { Locale } from "@/i18n/config";
+import type { Locale } from "@/i18n/config";
 import { about } from "@/content/homepage";
 import { Section } from "@/components/sections/section";
 import { SectionLabel } from "@/components/motion/animated-text";
@@ -16,7 +16,7 @@ export function About({ locale }: { locale: Locale }) {
             <SectionLabel>{copy.label}</SectionLabel>
           </Reveal>
 
-          {/* Quiet rise, matching `SectionHeader` â€” the word cascade is an
+          {/* Quiet rise, matching `SectionHeader` — the word cascade is an
               `h1` device (and the closing CTA's bookend), not a section one. */}
           <Reveal delay={0.04}>
             <h2 className="mt-5 text-3xl font-semibold leading-(--lh-heading) md:text-4xl">

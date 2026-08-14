@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Locale } from "@/i18n/config";
@@ -19,12 +19,12 @@ export function Hero({ locale }: { locale: Locale }) {
 
   return (
     <section className="relative isolate flex min-h-[92svh] items-center overflow-hidden">
-      {/* The 3D object sits behind the copy and is decorative â€” the headline
+      {/* The 3D object sits behind the copy and is decorative — the headline
           carries the meaning, so the scene needs no accessible name. */}
       <Hero3D className="absolute inset-0 -z-10" />
 
       {/* Below `xl` the glass cascade is not mounted, so the same idea is
-          carried by a still of it instead â€” one 28KB WebP rather than three
+          carried by a still of it instead — one 28KB WebP rather than three
           blurred, composited DOM layers on a phone GPU. `sizes` caps the
           fetch at the width it can actually occupy there. */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 xl:hidden">
@@ -46,20 +46,22 @@ export function Hero({ locale }: { locale: Locale }) {
 
       <HeroGlassPanels locale={locale} dir={localeDirection[locale]} />
 
-      <Container className="relative py-28">
+      {/* Padding is fluid for the same reason the type is. A fixed `py-28` is
+          224px of vertical space a short laptop window cannot spare, and it
+          was part of why the subtitle fell below the fold. */}
+      <Container className="relative py-[clamp(3rem,8vh,7rem)]">
         {/* Stays at `3xl` even as the type grows: from `xl` up, the inline-end
             half of the frame belongs to the glass cascade, so a wider copy
             column would collide with it rather than fill empty space. */}
         <div className="max-w-3xl">
-          {/* `text-7xl` exists in the scale for exactly this â€” "120, hero, xl
-              screens" â€” and was never wired up, so the headline topped out at
-              88px. On a 1440+ canvas that left the copy floating inside a
-              third of the frame while the 3D object carried the composition
-              alone; at display scale the message holds the frame instead. */}
+          {/* Fluid, not stepped — see `--text-display` in globals.css. This
+              used to jump to a hard 120px at `xl`, which a wide-but-short
+              window triggered on width alone: three lines of headline, with
+              the subtitle pushed out of view entirely. */}
           <AnimatedText
             text={copy.headline}
             as="h1"
-            className="text-4xl font-semibold lg:font-medium leading-(--lh-tight) sm:text-5xl lg:text-6xl xl:text-7xl"
+            className="text-[length:var(--text-display)] font-semibold leading-(--lh-tight) lg:font-medium"
           />
 
           <Reveal delay={0.25}>
