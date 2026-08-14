@@ -11,7 +11,7 @@
  * Phase 08), so none of it can leak as fake social proof.
  */
 import { PrismaClient } from "@prisma/client";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { hashPassword } from "../src/lib/password";
 import { services } from "../src/content/services";
 import { portfolioCategories } from "../src/content/showcase";
@@ -19,7 +19,7 @@ import { softwareCategories } from "../src/content/software";
 import { faq } from "../src/content/homepage";
 import ar from "../src/i18n/dictionaries/ar.json";
 
-const adapter = new PrismaBetterSqlite3({ url: process.env.DATABASE_URL! });
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
 
 function slugify(input: string) {

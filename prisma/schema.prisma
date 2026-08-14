@@ -6,18 +6,22 @@
 // paths, per-product FAQ) is stored as `Json`. IDs are `cuid()`, which needs
 // no provider-specific generator function.
 //
-// The `provider` literal below cannot itself be env-switched (Prisma 7
-// requires it to be a static string, resolved at `generate` time) — moving
-// to PostgreSQL for production means changing this one line, swapping the
-// driver adapter in `src/lib/prisma.ts`, and running a fresh migration
-// against the real database. See ADR-027.
+// PostgreSQL everywhere as of ADR-038. The `provider` literal cannot be
+// env-switched (Prisma 7 requires a static string, resolved at `generate`
+// time) and one generated client cannot serve two dialects — so "SQLite in
+// dev, Postgres in production" was never actually reachable, and the runtime
+// branch in `src/lib/prisma.ts` that pretended otherwise could not have
+// worked. Deploying required picking one, and production picks Postgres.
 
 generator client {
   provider = "prisma-client-js"
 }
 
+// No `url` here: Prisma 7 removed it from the schema. The connection is
+// supplied by the adapter in `prisma.config.ts` (for CLI/migrate) and in
+// `src/lib/prisma.ts` (at runtime).
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 // ---------------------------------------------------------------------------

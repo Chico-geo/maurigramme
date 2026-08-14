@@ -1367,3 +1367,68 @@ in the section. **Not verified:** playback itself. The preview runs hidden,
 where autoplay is refused and IntersectionObserver never fires, so the loop, the
 scrim's real contrast against moving frames, and the glass over live footage all
 need a real browser.
+
+---
+
+## ADR-038 — PostgreSQL everywhere; ADR-008's dev/production split retired
+
+**Date:** 2026-08-14 · **Status:** accepted · **Supersedes ADR-008's "one
+schema, two providers" and the runtime branch ADR-027 left behind**
+
+Triggered by the first real deployment attempt, which surfaced that the
+production database story did not work.
+
+**The split was never reachable.** ADR-008 planned SQLite in development and
+PostgreSQL in production. `schema.prisma` declared `sqlite` while
+`src/lib/prisma.ts` selected the Postgres adapter whenever `DATABASE_URL`
+looked like a Postgres URL — and the schema's own comment, three lines above
+the provider, already said why that is impossible: Prisma 7 resolves the
+provider statically at `generate` time, and one generated client cannot serve
+two dialects. The file and the comment contradicted each other, and the comment
+was right. `VERCEL_DEPLOYMENT.md` compounded it by claiming the migration was
+done when only the adapter package had been added.
+
+Deploying forced a choice. Production picks Postgres, so everything does.
+
+**What changed:** provider to `postgresql`; the four SQLite migrations replaced
+by a single Postgres init, generated offline with `prisma migrate diff` (no
+database required) since no Postgres instance existed and there was no history
+worth preserving; `migration_lock.toml` updated; `better-sqlite3` and its
+adapter removed — a native module a serverless runtime could never have used;
+`prisma generate` added to `build` and `postinstall`, without which a fresh
+Vercel install has no client to import and the build fails outright.
+
+**The client is now lazy, and that matters more than it sounds.** `proxy.ts`
+imports `@/auth`, which imports Prisma, so a client constructed at module load
+was being constructed on **every request to every route** — including the 86
+static marketing pages that never query anything. On a deployment without
+`DATABASE_URL` that construction throws, and the entire site fails rather than
+the four or five routes that actually need data. `prisma` is now a `Proxy` that
+builds the real client on first property access, so both the cost and the
+failure land only where a query is genuinely issued. Verified: the production
+build completes and prerenders all 86 pages with no database reachable.
+
+**Tests lost their free ride, and skip honestly rather than pass hollow.** The
+suites replayed migration SQL into an in-memory SQLite database, which is not
+available for Postgres — `@prisma/adapter-pglite` does not exist. They now take
+`TEST_DATABASE_URL`, give each run its own randomly-named schema (pinned with
+`options: -c search_path=…` so it binds every pooled connection, not just the
+one that ran a `SET`), and drop it afterwards. Without that variable the three
+suites skip: 31 passed, 22 skipped. Making them pass without a database would
+be exactly the fabricated success CLAUDE.md §11 forbids.
+
+**Two smaller deploy blockers cleared.** `vercel.json` mapped `DATABASE_URL` to
+`@database_url`, the retired secret syntax, which fails a build when the secret
+does not exist; environment variables belong in the dashboard. And `PrismaPg`
+takes a node-postgres `PoolConfig`, so the key is `connectionString` — the
+previous code passed `url`, which is silently ignored.
+
+**Cost, stated plainly.** Local development now needs a PostgreSQL server;
+there is no zero-setup SQLite path any more. That is the price of the schema
+being able to exist in production at all, and it removes a whole class of
+"works locally, breaks deployed" divergence.
+
+**Not verified.** No PostgreSQL server was reachable from this environment, so
+the init migration has never been applied, the seed has never run against
+Postgres, and the reworked test harness has never executed. What *is* verified
+is that the app builds and prerenders every page without a database.

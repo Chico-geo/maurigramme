@@ -1,148 +1,79 @@
-# Guide de Déploiement sur Vercel Postgres
+# Deploying MAURIGRAMME to Vercel
 
-## ✅ Changements effectués
+> An earlier version of this file said the PostgreSQL migration was complete.
+> It was not — only the adapter package had been added; `schema.prisma` still
+> declared `provider = "sqlite"`, and `src/lib/prisma.ts` branched between the
+> two dialects at runtime, which cannot work (one generated client serves one
+> dialect). That is fixed as of ADR-038. This file now describes what is
+> actually true.
 
-Le projet a été configuré pour utiliser **Vercel Postgres**. Voici ce qui a changé :
+## What deploys without a database
 
-1. **Prisma** : Migration de SQLite → PostgreSQL
-   - Schéma Prisma mis à jour
-   - Adaptateur changé de `@prisma/adapter-better-sqlite3` → `@prisma/adapter-pg`
-   - Dépendances mises à jour dans `package.json`
+The public marketing site is fully static: 86 prerendered pages across `ar`,
+`fr` and `en`, built from `src/content/`. Auth uses JWT sessions with no Prisma
+adapter, and the Prisma client is constructed lazily, so ordinary page requests
+never open a connection. **The site builds and serves with `DATABASE_URL`
+unset.**
 
-2. **Configuration Vercel** : Fichier `vercel.json` créé avec :
-   - Commandes de build et start
-   - Configuration des variables d'environnement
-   - Timeout API augmenté à 60s
+These routes *do* need the database and will error without it:
 
-3. **Environnement** : `.env.example` mis à jour
+- `/[lang]/sign-in`
+- `/[lang]/admin/**`
+- the `/[lang]/request` form submission
+- `/api/services`, `/api/services/[slug]`, `/api/payments/callback`
 
-## 🚀 Étapes pour compléter le déploiement
+## Environment variables
 
-### Étape 1 : Installer les dépendances locales
-```bash
-npm install
-```
+Set these in **Project → Settings → Environment Variables**. They are secrets;
+add them yourself rather than committing them anywhere.
 
-Cela installera le nouvel adaptateur PostgreSQL.
+| Variable | Required for | Notes |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | canonical URLs, sitemap, OG tags | e.g. `https://maurigramme.vercel.app` |
+| `DATABASE_URL` | sign-in, admin, request form | PostgreSQL connection string |
+| `AUTH_SECRET` | session signing | `openssl rand -base64 32` |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `db:seed` only | not read at runtime |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | optional | falls back to `src/content/site.ts` |
 
-### Étape 2 : Configurer la base de données PostgreSQL localement (optionnel)
+## Provisioning the database
 
-Pour tester localement avant de déployer sur Vercel :
+1. **Vercel → Storage → Create → Postgres**, attached to this project. Vercel
+   injects `DATABASE_URL` (and `POSTGRES_*`) automatically. Any Postgres works —
+   Neon, Supabase, RDS — the app only needs the URL.
+2. Pull it locally and apply the schema:
 
-**Option A : Vercel CLI**
-```bash
-npm install -g vercel
-vercel link  # Connecter au projet Vercel
-vercel env pull .env.local  # Récupérer les env vars de Vercel
-```
-
-**Option B : PostgreSQL local**
-```bash
-# Si vous avez PostgreSQL installé localement
-# Format: DATABASE_URL="postgresql://user:password@localhost:5432/maurigramme"
-# Ajouter à .env.local
-```
-
-### Étape 3 : Générer le client Prisma
-
-```bash
-npx prisma generate
-```
-
-### Étape 4 : Pousser vers GitHub
-
-```bash
-git add .
-git commit -m "Migrate to PostgreSQL for Vercel Postgres"
-git push origin main
-```
-
-### Étape 5 : Configurer Vercel Postgres
-
-1. Accédez à **https://vercel.com/dashboard**
-2. Sélectionnez le projet MAURIGRAMME
-3. Allez à **Storage** → **Postgres**
-4. Cliquez sur **"Create Database"**
-5. Nommez la base de données (ex: `maurigramme-db`)
-6. La variable d'environnement `DATABASE_URL` sera automatiquement créée
-
-### Étape 6 : Exécuter la migration de base de données
-
-Une fois Vercel Postgres activé et `DATABASE_URL` définie, vous avez deux options :
-
-**Option A : Via Vercel CLI (recommandé)**
 ```bash
 vercel env pull .env.local
 npx prisma migrate deploy
 ```
 
-**Option B : Créer un script de déploiement personnalisé**
+`migrate deploy` applies `prisma/migrations/` without prompting, which is the
+correct command for a real database. `migrate dev` is for local iteration and
+can reset data.
 
-Créer `scripts/deploy.sh` :
-```bash
-#!/bin/bash
-npx prisma migrate deploy
-npx prisma db seed
-```
-
-Puis l'exécuter manuellement après le déploiement.
-
-### Étape 7 : Redéployer sur Vercel
-
-1. Vercel redéployera automatiquement après avoir détecté le push GitHub
-2. Ou manuellement : `vercel deploy --prod`
-
-## 🔒 Variables d'environnement essentielles
-
-Les variables suivantes doivent être configurées dans Vercel :
-
-1. **DATABASE_URL** - Automatiquement créée par Vercel Postgres
-2. **AUTH_SECRET** - Générer avec :
-   ```bash
-   openssl rand -base64 32
-   ```
-3. **ADMIN_EMAIL** & **ADMIN_PASSWORD_HASH** - Pour le compte admin initial
-4. **NEXT_PUBLIC_SITE_URL** - URL du site (ex: https://maurigramme.com)
-5. **NEXT_PUBLIC_WHATSAPP_NUMBER** - Numéro WhatsApp
-
-**Configuration :**
-- Vercel Dashboard → Project Settings → Environment Variables
-- Ajouter les variables nécessaires pour `Production`
-
-## 📊 Vérifier le déploiement
+3. Optionally seed reference data:
 
 ```bash
-# Vérifier la santé
-npm run build
-npm run test
-npm run check  # Vérifie tout : types, lint, tests, build
+npm run db:seed
 ```
 
-## 🐛 Dépannage
+## Deploying
 
-### "DATABASE_URL is not defined"
-→ Vérifier que Vercel Postgres est activé et que la base de données est créée
-
-### Erreur de migration
 ```bash
-# Réinitialiser la base de données (LE DOUBLÉ LES DONNÉES!)
-npx prisma migrate reset  # Quel à DEV uniquement
+vercel        # preview build on a private URL
+vercel --prod # production
 ```
 
-### Schema mismatch
-```bash
-npx prisma generate
-npx prisma db push
-```
+`vercel.json` sets the build to `npm run build`, which runs `prisma generate`
+first — without it a fresh install has no client to import and the build fails.
+`postinstall` does the same for local installs.
 
-## ✨ Prochaines étapes
+## Notes
 
-1. Tester localement avec PostgreSQL
-2. Vérifier que `npm run check` passe
-3. Pousser le code vers GitHub
-4. Configurer Vercel Postgres
-5. Vérifier les logs de déploiement sur Vercel Dashboard
-
----
-
-**Note** : Les données existantes dans SQLite devront être migrées manuellement vers PostgreSQL si nécessaire.
+- **No `@secret` references in `vercel.json`.** The old file mapped
+  `DATABASE_URL` to `@database_url`; that legacy syntax fails the build if the
+  secret does not exist. Environment variables are set in the dashboard instead.
+- **`better-sqlite3` is gone** from the dependency tree — it was a native module
+  being shipped to a serverless runtime that could never use it.
+- **Tests need their own database.** Set `TEST_DATABASE_URL` to run the
+  database-backed suites; unset, they skip rather than pass hollow.

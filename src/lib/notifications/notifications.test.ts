@@ -1,21 +1,38 @@
-import { beforeAll, afterAll, describe, expect, it } from "vitest";
-import { createTestDb, applyMigrations } from "@/lib/test/db";
+﻿import { beforeAll, afterAll, describe, expect, it } from "vitest";
+import type { PrismaClient } from "@prisma/client";
+import {
+  createTestDb,
+  applyMigrations,
+  dropTestSchema,
+  hasTestDatabase,
+} from "@/lib/test/db";
 import { notify } from "@/lib/notifications";
 
-const { prisma: db, migrationsDir, migrationFolders } = createTestDb();
+// Built in beforeAll, not at module scope: without TEST_DATABASE_URL,
+// createTestDb throws, and a throw during import fails the file rather than
+// skipping it. These hooks are module-scoped and run even when the suite is
+// skipped, hence the guard inside each.
+let db: PrismaClient;
+let schema: string;
 
 beforeAll(async () => {
-  await applyMigrations(db, migrationsDir, migrationFolders);
+  if (!hasTestDatabase) return;
+  const t = createTestDb();
+  db = t.prisma;
+  schema = t.schema;
+  await applyMigrations(db, t.migrationsDir, t.migrationFolders, schema);
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
+  await dropTestSchema(db, schema);
   await db.$disconnect();
 });
 
-describe("notifications", () => {
+describe.skipIf(!hasTestDatabase)("notifications", () => {
   it("writes an in-app notification for the order's owner on ORDER_UPDATED", async () => {
     const user = await db.user.create({
-      data: { name: "عميل", email: "customer@example.com", passwordHash: "x" },
+      data: { name: "Ø¹Ù…ÙŠÙ„", email: "customer@example.com", passwordHash: "x" },
     });
 
     await notify("ORDER_UPDATED", { orderId: "ord-1", userId: user.id, status: "CONFIRMED" }, db);
@@ -27,10 +44,10 @@ describe("notifications", () => {
 
   it("notifies every admin, not the requester, on PROJECT_REQUEST", async () => {
     const admin = await db.user.create({
-      data: { name: "مدير", email: "admin@example.com", passwordHash: "x", role: "ADMIN" },
+      data: { name: "Ù…Ø¯ÙŠØ±", email: "admin@example.com", passwordHash: "x", role: "ADMIN" },
     });
     const customer = await db.user.create({
-      data: { name: "عميل آخر", email: "customer2@example.com", passwordHash: "x" },
+      data: { name: "Ø¹Ù…ÙŠÙ„ Ø¢Ø®Ø±", email: "customer2@example.com", passwordHash: "x" },
     });
 
     await notify("PROJECT_REQUEST", { requestId: "req-1" }, db);
@@ -43,7 +60,7 @@ describe("notifications", () => {
 
   it("resolves the order owner from the order id on PAYMENT_RECEIVED", async () => {
     const user = await db.user.create({
-      data: { name: "عميل", email: "payer@example.com", passwordHash: "x" },
+      data: { name: "Ø¹Ù…ÙŠÙ„", email: "payer@example.com", passwordHash: "x" },
     });
     const order = await db.order.create({
       data: { orderNumber: "ORD-NOTIFY-1", userId: user.id },
