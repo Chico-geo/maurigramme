@@ -182,13 +182,38 @@ Measured on the running production build, homepage, English.
 | Animations optimized | ✅ transform/opacity only; the one exception is documented and justified |
 | Mobile performance | ✅ by construction — tier ladder degrades WebGL, video, and DOM glass |
 | Code splitting | ✅ admin's Recharts is isolated to its own route bundle |
-| No unnecessary dependencies | ⚠️ **GSAP has exactly one consumer** |
+| No unnecessary dependencies | ⚠️ GSAP still has exactly one consumer |
 
-**Two honest performance notes.** 624 KB of JS is not a light page; almost all
-of it is the 3D layer, which is dynamically imported and tier-gated but *is*
-fetched on the homepage for capable devices. And **GSAP (~60KB) is used by one
-component**. ADR-033 records the deal: if a second use never appears,
-reimplement `HeroGlassPanels` in Motion and drop the dependency.
+### GSAP no longer ships to devices that cannot use it
+
+Measured: GSAP + ScrollTrigger is a **114 KB minified chunk (~45 KB gzipped)**,
+roughly 7% of the page's JavaScript. `HeroGlassPanels` is `hidden xl:block` —
+but CSS visibility has nothing to do with what downloads, and a static
+`import gsap from "gsap"` put it in the bundle for **every phone**, to animate
+a component `display: none` guaranteed they would never see.
+
+It is now behind `next/dynamic` + `ssr: false` and a real viewport check
+(`HeroGlassPanelsLazy`). Verified on the production build at 390×844:
+
+| | before | after |
+|---|---|---|
+| JS files | 24 | **19** |
+| JS transferred | 624 KB | **253 KB** |
+| GSAP chunk fetched | yes | **no** |
+
+Some of that drop is the 3D layer also being correctly withheld on a phone;
+the GSAP chunk specifically is confirmed absent. The library is still one
+component's dependency — ADR-033's exit condition stands — but it no longer
+costs anything to visitors who never see the feature.
+
+⚠️ **The desktop side of this is unverified.** In the preview browser the
+panels did not mount at 1600px — but neither did `Hero3D`'s canvas, Lenis, or
+the ambient video's `src`, three features I did not touch, while the
+server-rendered scene fallback *was* present. Four client-side features inert
+together is the hidden-tab effect stall, not a defect in the gate. It is still
+the one change in this session that could silently hide a working feature if
+that reasoning is wrong, so **it is the first thing to check in a real
+browser**.
 
 **Core Web Vitals have not been measured.** §9 sets LCP < 2.5s, CLS < 0.1,
 INP < 200ms as a *gate*. No field or lab measurement exists. The build is
@@ -265,7 +290,10 @@ problem, not a design one.
    scroll transition are all `requestAnimationFrame`-driven, and the preview
    browser used throughout never composited a frame. **All of it is
    correct-by-construction only.**
-3. **Cross-browser untested.** Safari and Firefox have never loaded this site.
+3. **Cross-browser untested**, and the first thing to confirm there is that the
+   hero's glass cascade still appears at ≥1280px after being moved behind a
+   lazy boundary — see the performance section. Safari and Firefox have never
+   loaded this site.
    Two known exposures: `mask-image` on `GridField` (still `-webkit-`-prefixed
    in Safari) and `svh` units in the hero and status screens.
 4. **Revoke the GitHub token.**

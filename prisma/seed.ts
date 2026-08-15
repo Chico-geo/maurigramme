@@ -49,6 +49,23 @@ async function main() {
   // Real credential, read from the environment — never hardcoded in source
   // (this file is committed). Falls back to a placeholder dev account when
   // unset, e.g. on a fresh clone before `.env.local` is filled in.
+  //
+  // That fallback is safe on a laptop and dangerous anywhere else: both
+  // values are readable by anyone with the repository, so seeding a real
+  // database without setting them would silently create an administrator
+  // whose password is public. The convenience is worth keeping for local
+  // work; it just must not survive contact with production.
+  if (
+    process.env.NODE_ENV === "production" &&
+    !(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD)
+  ) {
+    throw new Error(
+      "Refusing to seed: ADMIN_EMAIL and ADMIN_PASSWORD must be set in " +
+        "production. The development fallback credentials are committed to " +
+        "this repository and would create a publicly-known admin account.",
+    );
+  }
+
   const adminEmail = process.env.ADMIN_EMAIL ?? "admin@maurigramme.mr";
   const adminPassword = process.env.ADMIN_PASSWORD ?? "ChangeMe123!";
 

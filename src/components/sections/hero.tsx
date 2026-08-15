@@ -7,7 +7,7 @@ import { hero } from "@/content/homepage";
 import { Container } from "@/components/layout/container";
 import { Hero3D } from "@/components/three/hero-3d";
 import { AnimatedText } from "@/components/motion/animated-text";
-import { HeroGlassPanels } from "@/components/motion/hero-glass-panels";
+import { HeroGlassPanelsLazy } from "@/components/motion/hero-glass-panels-lazy";
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { MagneticButton } from "@/components/ui/magnetic-button";
@@ -44,7 +44,9 @@ export function Hero({ locale }: { locale: Locale }) {
         className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_90%_70%_at_50%_60%,rgb(8_8_8/0.35),rgb(8_8_8/0.85))]"
       />
 
-      <HeroGlassPanels locale={locale} dir={localeDirection[locale]} />
+      {/* Lazy: GSAP ships only to viewports wide enough to render the
+          cascade — see `HeroGlassPanelsLazy`. */}
+      <HeroGlassPanelsLazy locale={locale} dir={localeDirection[locale]} />
 
       {/* Padding is fluid for the same reason the type is. A fixed `py-28` is
           224px of vertical space a short laptop window cannot spare, and it
