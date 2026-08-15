@@ -395,6 +395,20 @@ Dictionary parity across locales, locale routing and redirects, form
 validation, admin protection, order state transitions. E2E on the critical
 paths.
 
+## ⏳ Phase 19 — Deployment — **M**, preview live
+
+Vercel, PostgreSQL, ADR-038 and ADR-039. The public site is deployed and
+serving: 86 static pages across three locales, verified on the deployed build
+(locale routing, RTL, fonts, assets, 404). **Not yet done:** provision the
+database, set `DATABASE_URL` / `AUTH_SECRET`, run `prisma migrate deploy`, and
+promote to production. Until then sign-in, `/admin` and the request form error
+while everything else works — the Prisma client is constructed lazily so a
+missing database cannot take the whole site down.
+
+Four defects were found only by looking at the deployed build (fluid type,
+the hero's first glass panel, the drawer opening off-screen, the crowded
+navbar); all fixed, all recorded in ADR-039.
+
 ## ⏳ Phase 18 — Final polish — **M**, mostly delivered
 
 Creative-direction pass, ADR-032. **Done:** 404 and error states (all five
@@ -447,5 +461,5 @@ These block completeness, not progress — the build proceeds with placeholders.
 | Real portfolio work | Phase 05 credibility | ❌ not supplied |
 | Real testimonials | Phase 03 §09 | ❌ not supplied — will not be fabricated |
 | Authorised software catalogue | Phase 06 | ❌ not supplied |
-| Production database | Phase 08 deploy | ❌ SQLite in dev |
-| Deployment target | Phases 13–16 | ❌ undecided |
+| Production database | Phase 08 deploy | ⚠️ **schema ready, not provisioned** — PostgreSQL everywhere (ADR-038), one init migration generated. Needs a real instance + `DATABASE_URL` / `AUTH_SECRET` set in Vercel, then `prisma migrate deploy` |
+| Deployment target | Phases 13–16 | ✅ **Vercel** — `chico-s-projects13/maurigramme`, deploying to preview. Production promote is `vercel --prod` once the database is wired |

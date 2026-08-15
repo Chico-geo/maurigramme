@@ -1432,3 +1432,77 @@ being able to exist in production at all, and it removes a whole class of
 the init migration has never been applied, the seed has never run against
 Postgres, and the reworked test harness has never executed. What *is* verified
 is that the app builds and prerenders every page without a database.
+
+---
+
+## ADR-039 — Post-deployment corrections, and what the deployed build taught
+
+**Date:** 2026-08-15 · **Status:** accepted
+
+Four defects found by looking at the deployed preview rather than the source.
+Recorded together because they share a lesson: each was invisible locally and
+obvious on screen.
+
+**Display type is fluid, not stepped.** The hero used `lg:text-6xl
+xl:text-7xl`, and breakpoints respond only to viewport *width* — so a wide but
+short laptop got the largest size in the scale with the least room for it. The
+headline ran to three lines and pushed its own subtitle below the fold.
+`--text-display` and `--text-display-sm` clamp on both axes with
+`min(vw, vh)`, so the type backs off when either dimension is tight. Measured:
+1920×940 → 72px, 1920×640 → 58px as the height constraint takes over,
+390×844 → 36px. Hero padding is fluid for the same reason.
+
+The first diagnosis was wrong. The reported symptom was "too bold", and weight
+was reduced first; that was a real improvement — 700 at 120px is shouting, and
+weight now steps *down* as size goes up — but it was not the fault. The fault
+was scale.
+
+**The hero's first glass panel never rendered.** The entrance tween and the
+scrubbed scroll-exit tween both owned `z`/`y`/`x`/`rotationX`/`autoAlpha` on
+the same elements. A scrubbed ScrollTrigger samples its start values when it
+is *created* — mid-entrance — so it captured `autoAlpha: 0` and pinned it, and
+its 0.06 stagger meant panel 01 alone stayed invisible. The exit now animates
+the stage container, so the two tweens share no target, and carries
+`immediateRender: false`. The general rule: never let two tweens own the same
+property on the same element, and be wary of creating a scrubbed trigger while
+anything else is in flight.
+
+**The drawer opened ten thousand pixels below the viewport.** `inset-block-0`
+and `inset-inline-0` are not Tailwind utilities. They read correctly as
+logical properties and survive review, but compile to nothing — so the panel
+had no `top` and fell back to its static position: `fixed` at `top: 10632px`.
+The overlay is a separate element with valid classes, so it dimmed the page
+and the drawer looked like it opened and did nothing. Now `inset-y-0` /
+`inset-x-0`, which lose nothing: the block axis runs top-to-bottom in every
+locale, and pinning both edges is symmetric. Pre-existing, but only reachable
+below `xl`, so raising the bar's breakpoint to `2xl` is what exposed it.
+
+**The navbar carried fourteen things.** Wordmark, eight nav links, a globe,
+three language links, a CTA. In Arabic the labels are long enough that the row
+wrapped and the header grew to ~110px. The language switcher collapses to one
+native `<details>` in the navbar — still real links, still works without JS,
+dismissing on Escape and outside click — while the footer keeps the inline
+form, where there is room and three visible options are more discoverable. Nav
+labels take `whitespace-nowrap`, and the desktop bar now needs `2xl` (1440)
+rather than `xl` (1280); between those widths the drawer is the honest answer.
+Result in Arabic at 1850px: header 73px, one row, 287px of headroom.
+
+**Two rules clarified rather than changed.** §9's `100vw` ban is about
+*lengths*; an `<img sizes>` attribute is a hint to the image picker and lays
+nothing out, and `next/image` with `fill` has no other correct idiom. §6's
+"never raw hex" cannot hold in `src/components/three/`, where materials and
+lights cannot read CSS custom properties — those literals must be kept in step
+with the tokens by hand. Both are now written down, so the next reader neither
+"fixes" correct code nor believes the codebase violates itself.
+
+**One genuine violation fixed:** `Modal` sized itself `w-[calc(100vw-2rem)]`.
+Now `100%` — for a fixed element the containing block is the viewport, so the
+width is identical without counting pre-existing overflow.
+
+**Process note.** Several PowerShell passes in this session used
+`Get-Content -Raw`, which reads as ANSI under Windows PowerShell 5.1 and
+corrupted UTF-8 em-dashes into mojibake across seven files; repaired with
+explicit `UTF8Encoding`. And an audit sweep using `src/**/*.tsx` silently
+matched only one directory level, reporting "clean" for rules that did have
+hits. Both are reasons to prefer the dedicated file tools, and to distrust a
+"clean" result that was not shown the file count it scanned.

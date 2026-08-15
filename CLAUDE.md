@@ -92,7 +92,16 @@ APIs. The traps that will actually bite:
 - **The design system is the source of truth.** Read `docs/design-system.md`
   before writing styles. Colors, spacing, radii, type scale and motion timings
   come from tokens — **never** raw hex, raw px, or ad-hoc durations in a
-  component.
+  component. The sole exception is `src/components/three/`: three.js materials
+  and lights cannot read CSS custom properties, so they carry literal hex that
+  must be kept in step with the tokens by hand.
+- **Display type is fluid, and gets lighter as it grows.** Headings use
+  `--text-display` / `--text-display-sm`, which clamp on *both* axes via
+  `min(vw, vh)` — stepped breakpoints respond only to width, so a wide but
+  short window gets the largest size with the least room for it. Weight steps
+  down as size goes up: `font-semibold` through `4xl`, `font-medium` at `5xl`
+  and above. Nothing public-facing uses `font-bold`; if a heading looks weak,
+  change size or spacing, not weight. Admin chrome is exempt.
 - **Anti-AI-slop, enforced.** Do not produce: generic purple/blue SaaS
   gradients, glassmorphism everywhere, random glowing borders, floating blobs,
   uniformly rounded cards, repetitive three-column grids, or a hero that could
@@ -158,9 +167,12 @@ APIs. The traps that will actually bite:
   everything that loads late — no layout shift.
 - Animate `transform` and `opacity` only. Animating `width`, `height`, `top`
   or `left` is a defect.
-- **`100vw` is banned.** It includes any existing horizontal overflow, so an
-  element sized against it can widen the page and then re-measure against its
-  own damage. Use `100%`, or inset both edges.
+- **`100vw` is banned *as a length*.** It includes any existing horizontal
+  overflow, so an element sized against it can widen the page and then
+  re-measure against its own damage. Use `100%`, or inset both edges. The one
+  exception is an `<img sizes>` attribute, where `100vw` is a hint to the
+  browser's image picker and never lays anything out — `next/image` with
+  `fill` has no other correct idiom.
 - Touch sizing keys off `pointer-coarse:`, never a width breakpoint — a 1024px
   touch tablet needs 44px targets just as much as a phone.
 - No animation library, font, or 3D asset gets added without a stated reason
