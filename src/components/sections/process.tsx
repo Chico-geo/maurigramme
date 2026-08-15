@@ -8,6 +8,7 @@ import {
 } from "motion/react";
 import { useRef } from "react";
 import type { Locale } from "@/i18n/config";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { processSteps, sections } from "@/content/homepage";
 import { Section, SectionHeader } from "@/components/sections/section";
 import { RevealItem, RevealGroup } from "@/components/motion/reveal";
@@ -24,6 +25,12 @@ export function Process({ label, locale }: { label: string; locale: Locale }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
+  // The rail itself is `hidden … lg:block` — below that the steps stack and a
+  // horizontal connector would be meaningless. Without this the scrub still
+  // ran on phones, recomputing a transform on every scroll frame for an
+  // element `display: none` meant nobody could see.
+  const railVisible = useMediaQuery("(min-width: 64rem)");
+
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start 75%", "end 60%"],
@@ -32,7 +39,7 @@ export function Process({ label, locale }: { label: string; locale: Locale }) {
   const scale = useTransform(
     scrollYProgress,
     [0, 1],
-    reduced ? [1, 1] : [0, 1],
+    reduced || !railVisible ? [1, 1] : [0, 1],
   );
 
   return (
