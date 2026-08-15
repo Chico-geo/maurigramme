@@ -30,7 +30,13 @@ export function FinalCta({ locale }: { locale: Locale }) {
   const copy = finalCta[locale];
 
   return (
-    <section className="relative isolate flex min-h-[88svh] items-center overflow-hidden border-t border-border-subtle">
+    // `#contact` is the nav's contact target: this section is where a visitor
+    // who wants to reach us actually lands — the request form and WhatsApp,
+    // side by side.
+    <section
+      id="contact"
+      className="relative isolate flex min-h-[88svh] items-center overflow-hidden border-t border-border-subtle"
+    >
       <div aria-hidden="true" className="absolute inset-0 -z-20">
         <AmbientVideo src="/hero/cta-loop.mp4" poster="/hero/cta-poster.webp" />
       </div>

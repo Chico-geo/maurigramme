@@ -43,7 +43,7 @@ export function PortfolioPreview({
             title: portfolioEmptyState[locale].title,
             body: portfolioEmptyState[locale].body,
             cta: portfolioEmptyState[locale].cta,
-            href: `/${locale}/contact`,
+            href: `/${locale}/request`,
             label: sections[locale].placeholderBadge,
           }}
         />

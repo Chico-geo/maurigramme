@@ -103,14 +103,14 @@ export default async function PortfolioPage(
                         title: portfolioEmptyState[locale].title,
                         body: portfolioEmptyState[locale].body,
                         cta: portfolioEmptyState[locale].cta,
-                        href: `/${locale}/contact`,
+                        href: `/${locale}/request`,
                         label: sections[locale].placeholderBadge,
                       }
                     : {
                         title: dict.portfolio.noResultsTitle,
                         body: dict.portfolio.noResultsBody,
                         cta: dict.cta.request,
-                        href: `/${locale}/contact`,
+                        href: `/${locale}/request`,
                       }
                 }
               />

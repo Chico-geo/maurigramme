@@ -89,7 +89,7 @@ export default async function SoftwarePage(
                 title={softwareEmptyState[locale].title}
                 body={softwareEmptyState[locale].body}
                 cta={softwareEmptyState[locale].cta}
-                href={`/${locale}/contact`}
+                href={`/${locale}/request`}
                 label={sections[locale].comingSoonBadge}
               />
             ) : (

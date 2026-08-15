@@ -2,6 +2,22 @@ import type { NextRequest } from "next/server";
 import { withErrorHandling, apiSuccess } from "@/lib/api-response";
 import { applyPaymentCallback } from "@/lib/services/payment-catalog";
 import { notify } from "@/lib/notifications";
+import { checkRateLimit } from "@/lib/rate-limit";
+
+/**
+ * Deliberately generous. This is the only unauthenticated, database-writing
+ * endpoint in the app, so it should not be an unmetered way to make the
+ * server do work — but a payment provider legitimately retries a callback it
+ * believes failed, and throttling a real settlement is far worse than
+ * absorbing some noise. The ceiling is set to catch a flood, not to police
+ * ordinary retries.
+ *
+ * Signature verification (`applyPaymentCallback` → `provider.handleCallback`)
+ * is what actually makes a callback trustworthy; this only bounds the cost of
+ * callbacks that will fail that check.
+ */
+const MAX_CALLBACKS = 60;
+const WINDOW_MS = 60_000;
 
 /**
  * Where a payment provider's callback/webhook lands — today only the
@@ -20,6 +36,12 @@ import { notify } from "@/lib/notifications";
  */
 export async function POST(request: NextRequest) {
   return withErrorHandling(async () => {
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    if (!checkRateLimit(`payment-callback:ip:${ip}`, MAX_CALLBACKS, WINDOW_MS)) {
+      return apiSuccess({ error: "rate limited" }, 429);
+    }
+
     const body = await request.json();
     const outcome = await applyPaymentCallback(body);
 
