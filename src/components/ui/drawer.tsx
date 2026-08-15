@@ -15,18 +15,27 @@ export const DrawerClose = D.Close;
  * Sides are *logical*, not physical. `start` is the left edge in French and
  * English and the right edge in Arabic, and the slide-in transform follows,
  * because the offset is multiplied by `--mg-dir` (see globals.css).
+ *
+ * **`inset-y-0`, not `inset-block-0`.** The latter is not a Tailwind utility —
+ * it looks like one and reads correctly, but it compiles to nothing, so the
+ * panel had no `top` at all and fell back to its static position: `position:
+ * fixed` with `top: 10632px`, i.e. ten thousand pixels below the viewport.
+ * The overlay still dimmed the page, so the drawer looked like it opened and
+ * did nothing. Nothing is lost by using the physical pair here: the block axis
+ * runs top-to-bottom in every locale this site serves, and pinning both edges
+ * is symmetric regardless.
  */
 const sides = {
   start: [
-    "inset-block-0 start-0 h-full w-[min(22rem,85vw)] border-e",
+    "inset-y-0 start-0 h-full w-[min(22rem,85vw)] border-e",
     "data-[state=closed]:translate-x-[calc(-100%*var(--mg-dir))]",
   ],
   end: [
-    "inset-block-0 end-0 h-full w-[min(22rem,85vw)] border-s",
+    "inset-y-0 end-0 h-full w-[min(22rem,85vw)] border-s",
     "data-[state=closed]:translate-x-[calc(100%*var(--mg-dir))]",
   ],
   bottom: [
-    "inset-inline-0 bottom-0 max-h-[85vh] w-full rounded-t-xl border-t",
+    "inset-x-0 bottom-0 max-h-[85vh] w-full rounded-t-xl border-t",
     "data-[state=closed]:translate-y-full",
   ],
 } as const;
