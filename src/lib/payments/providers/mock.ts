@@ -63,6 +63,17 @@ export const mockProvider: PaymentProvider = {
   },
 
   async handleCallback(payload: PaymentCallbackPayload): Promise<PaymentCallbackResult> {
+    // Defence in depth. `initiate` already refuses to create a MOCK payment in
+    // production, so no MOCK reference should exist there to call back
+    // against — but the signing secret has a public fallback, so if one ever
+    // did exist (a row restored from staging, a seeded database), settling it
+    // would only require reading this file. Refusing here as well means the
+    // sandbox provider cannot move money-shaped state in production by any
+    // path, not just the one we thought of.
+    if (process.env.NODE_ENV === "production") {
+      return { ok: false, reason: "invalid_token" };
+    }
+
     const expected = sign(payload.reference, payload.status);
     if (!tokensMatch(payload.token, expected)) {
       return { ok: false, reason: "invalid_token" };

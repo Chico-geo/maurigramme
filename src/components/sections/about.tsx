@@ -19,7 +19,7 @@ export function About({ locale }: { locale: Locale }) {
           {/* Quiet rise, matching `SectionHeader` — the word cascade is an
               `h1` device (and the closing CTA's bookend), not a section one. */}
           <Reveal delay={0.04}>
-            <h2 className="mt-5 text-3xl font-bold leading-(--lh-heading) md:text-4xl">
+            <h2 className="mt-5 text-3xl font-semibold leading-(--lh-heading) md:text-4xl">
               {copy.headline}
             </h2>
           </Reveal>

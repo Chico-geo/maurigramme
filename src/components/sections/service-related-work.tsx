@@ -33,7 +33,7 @@ export function ServiceRelatedWork({
             title: dict.portfolio.noResultsTitle,
             body: dict.portfolio.noResultsBody,
             cta: dict.cta.request,
-            href: `/${locale}/contact`,
+            href: `/${locale}/request`,
           }}
         />
       </div>

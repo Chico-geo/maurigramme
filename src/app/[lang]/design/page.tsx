@@ -95,7 +95,7 @@ export default async function DesignSystemPage() {
         <Container>
           <div className="py-14">
             <Badge variant="placeholder">Internal</Badge>
-            <h1 className="mt-4 text-4xl font-bold">
+            <h1 className="mt-4 text-4xl font-semibold">
               MAURIGRAMME design system
             </h1>
             <p className="mt-3 max-w-prose text-lg text-text-muted">

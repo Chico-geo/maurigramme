@@ -61,7 +61,7 @@ export function StatusScreen({
           {code}
         </p>
 
-        <h1 className="mx-auto mt-6 max-w-2xl text-3xl font-bold leading-(--lh-tight) md:text-4xl lg:text-5xl">
+        <h1 className="mx-auto mt-6 max-w-2xl text-[length:var(--text-display-sm)] font-semibold lg:font-medium leading-(--lh-tight)">
           {title}
         </h1>
 

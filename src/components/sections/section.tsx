@@ -59,7 +59,7 @@ export function SectionHeader({
           Reusing `Reveal` rather than adding a variant also keeps one owner
           for that motion. */}
       <Reveal delay={0.04}>
-        <h2 className="mt-5 text-3xl font-bold md:text-4xl">{title}</h2>
+        <h2 className="mt-5 text-3xl font-semibold md:text-4xl">{title}</h2>
       </Reveal>
 
       {body && (

@@ -30,12 +30,15 @@ export function FinalCta({ locale }: { locale: Locale }) {
   const copy = finalCta[locale];
 
   return (
-    <section className="relative isolate flex min-h-[88svh] items-center overflow-hidden border-t border-border-subtle">
+    // `#contact` is the nav's contact target: this section is where a visitor
+    // who wants to reach us actually lands — the request form and WhatsApp,
+    // side by side.
+    <section
+      id="contact"
+      className="relative isolate flex min-h-[88svh] items-center overflow-hidden border-t border-border-subtle"
+    >
       <div aria-hidden="true" className="absolute inset-0 -z-20">
-        <AmbientVideo
-          src="/hero/cta-loop.mp4"
-          poster="/hero/cta-poster.webp"
-        />
+        <AmbientVideo src="/hero/cta-loop.mp4" poster="/hero/cta-poster.webp" />
       </div>
 
       {/* Bottom-weighted so the sky stays visible and the lit band is knocked
@@ -53,7 +56,7 @@ export function FinalCta({ locale }: { locale: Locale }) {
         <AnimatedText
           text={copy.headline}
           as="h2"
-          className="mx-auto mt-10 max-w-3xl text-4xl font-bold leading-(--lh-tight) drop-shadow-[0_2px_20px_rgb(0_0_0/0.55)] md:text-5xl lg:text-6xl"
+          className="mx-auto mt-10 max-w-3xl text-[length:var(--text-display-sm)] font-semibold lg:font-medium leading-(--lh-tight) drop-shadow-[0_2px_20px_rgb(0_0_0/0.55)]"
         />
 
         <Reveal delay={0.2}>

@@ -33,7 +33,7 @@ export default async function BrandPage() {
           <Container className="pointer-events-none relative flex h-full items-end pb-16">
             <div>
               <Badge variant="placeholder">Internal</Badge>
-              <h1 className="mt-4 max-w-2xl text-4xl font-bold md:text-5xl">
+              <h1 className="mt-4 max-w-2xl text-[length:var(--text-display-sm)] font-semibold lg:font-medium">
                 {dict.meta.tagline}
               </h1>
             </div>

@@ -43,7 +43,7 @@ export default function GlobalError({
               {copy.code}
             </p>
 
-            <h1 className="mx-auto mt-6 max-w-2xl text-3xl font-bold leading-(--lh-tight) md:text-4xl">
+            <h1 className="mx-auto mt-6 max-w-2xl text-3xl font-semibold leading-(--lh-tight) md:text-4xl">
               {copy.title}
             </h1>
 

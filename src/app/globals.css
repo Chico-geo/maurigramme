@@ -167,6 +167,44 @@
   --text-7xl: 7.5rem; /* 120 — hero, xl screens */
 }
 
+/* --- Fluid display sizes ------------------------------------------------
+   Discrete breakpoint steps (`lg:text-6xl xl:text-7xl`) only ever respond to
+   viewport *width*. A wide-but-short laptop therefore got the largest size in
+   the scale with the least room to put it — the hero headline ran to three
+   lines and pushed its own subtitle below the fold.
+
+   These clamp on both axes. `min(vw, vh)` means the type backs off when either
+   dimension is tight, so it is the height of the window, not just its width,
+   that decides how big the headline is allowed to be. The `rem` floor keeps it
+   legible on small screens; the `rem` ceiling stops it running away on a
+   large monitor.
+
+   Arabic sits at the same sizes but with far looser leading (`--lh-tight` is
+   1.3 against Latin's 1.1), so it occupies noticeably more vertical space at
+   any given size — another reason the ceiling is conservative. */
+@theme {
+  /* Homepage hero. Was a hard 120px from `xl`; now 36 → 72px. */
+  --text-display: clamp(2.25rem, min(5vw, 9vh), 4.5rem);
+
+  /* Page heroes and the closing CTA — one step down from the homepage. */
+  --text-display-sm: clamp(2rem, min(4.2vw, 7.5vh), 3.75rem);
+}
+
+/* Optical weight: heavier as type gets *smaller*, not larger.
+   A weight that reads as confident at 16px reads as shouting at 120px —
+   stroke thickness scales with the type, so the same nominal weight gains
+   enormous visual mass at display size. Headings therefore step *down*:
+
+     ≤ 2xl (28px)   font-semibold      card and UI titles
+     3xl–4xl        font-semibold      section headings
+     5xl and above  font-medium        page and hero display
+
+   In practice that is `font-semibold lg:font-medium` on any heading that
+   reaches `text-5xl`, and plain `font-semibold` on the rest. Nothing
+   public-facing uses `font-bold`; if a heading looks weak, the fix is size
+   or spacing, not weight. Admin chrome is exempt — it is dense UI at
+   `text-2xl`, where bold still reads as a label rather than a statement. */
+
 @layer base {
   :root {
     /* Latin defaults. Overridden for Arabic immediately below. */

@@ -54,7 +54,7 @@ export default async function SignInPage(props: PageProps<"/[lang]/sign-in">) {
     <main id="main" className="flex min-h-svh items-center py-20">
       <Container width="content">
         <div className="mx-auto max-w-sm text-center">
-          <h1 className="text-3xl font-bold">{dict.auth.signInTitle}</h1>
+          <h1 className="text-3xl font-semibold">{dict.auth.signInTitle}</h1>
           <p className="mt-3 text-base text-text-muted">
             {dict.auth.signInSubtitle}
           </p>

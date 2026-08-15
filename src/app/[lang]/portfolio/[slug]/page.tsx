@@ -123,7 +123,7 @@ export default async function CaseStudyPage(
             <AnimatedText
               text={item.title}
               as="h1"
-              className="mt-5 max-w-3xl text-4xl font-bold leading-(--lh-tight) md:text-5xl lg:text-6xl"
+              className="mt-5 max-w-3xl text-[length:var(--text-display-sm)] font-semibold lg:font-medium leading-(--lh-tight)"
             />
           </Container>
         </section>

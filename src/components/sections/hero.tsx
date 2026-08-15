@@ -7,7 +7,7 @@ import { hero } from "@/content/homepage";
 import { Container } from "@/components/layout/container";
 import { Hero3D } from "@/components/three/hero-3d";
 import { AnimatedText } from "@/components/motion/animated-text";
-import { HeroGlassPanels } from "@/components/motion/hero-glass-panels";
+import { HeroGlassPanelsLazy } from "@/components/motion/hero-glass-panels-lazy";
 import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { MagneticButton } from "@/components/ui/magnetic-button";
@@ -44,22 +44,26 @@ export function Hero({ locale }: { locale: Locale }) {
         className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_90%_70%_at_50%_60%,rgb(8_8_8/0.35),rgb(8_8_8/0.85))]"
       />
 
-      <HeroGlassPanels locale={locale} dir={localeDirection[locale]} />
+      {/* Lazy: GSAP ships only to viewports wide enough to render the
+          cascade — see `HeroGlassPanelsLazy`. */}
+      <HeroGlassPanelsLazy locale={locale} dir={localeDirection[locale]} />
 
-      <Container className="relative py-28">
+      {/* Padding is fluid for the same reason the type is. A fixed `py-28` is
+          224px of vertical space a short laptop window cannot spare, and it
+          was part of why the subtitle fell below the fold. */}
+      <Container className="relative py-[clamp(3rem,8vh,7rem)]">
         {/* Stays at `3xl` even as the type grows: from `xl` up, the inline-end
             half of the frame belongs to the glass cascade, so a wider copy
             column would collide with it rather than fill empty space. */}
         <div className="max-w-3xl">
-          {/* `text-7xl` exists in the scale for exactly this — "120, hero, xl
-              screens" — and was never wired up, so the headline topped out at
-              88px. On a 1440+ canvas that left the copy floating inside a
-              third of the frame while the 3D object carried the composition
-              alone; at display scale the message holds the frame instead. */}
+          {/* Fluid, not stepped — see `--text-display` in globals.css. This
+              used to jump to a hard 120px at `xl`, which a wide-but-short
+              window triggered on width alone: three lines of headline, with
+              the subtitle pushed out of view entirely. */}
           <AnimatedText
             text={copy.headline}
             as="h1"
-            className="text-4xl font-bold leading-(--lh-tight) sm:text-5xl lg:text-6xl xl:text-7xl"
+            className="text-[length:var(--text-display)] font-semibold leading-(--lh-tight) lg:font-medium"
           />
 
           <Reveal delay={0.25}>

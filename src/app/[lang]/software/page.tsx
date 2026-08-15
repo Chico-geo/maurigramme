@@ -62,7 +62,7 @@ export default async function SoftwarePage(
             <AnimatedText
               text={dict.software.title}
               as="h1"
-              className="mt-5 max-w-2xl text-4xl font-bold leading-(--lh-tight) md:text-5xl lg:text-6xl"
+              className="mt-5 max-w-2xl text-[length:var(--text-display-sm)] font-semibold lg:font-medium leading-(--lh-tight)"
             />
             <Reveal delay={0.15}>
               <p className="mt-6 max-w-xl text-lg text-text-muted">
@@ -89,7 +89,7 @@ export default async function SoftwarePage(
                 title={softwareEmptyState[locale].title}
                 body={softwareEmptyState[locale].body}
                 cta={softwareEmptyState[locale].cta}
-                href={`/${locale}/contact`}
+                href={`/${locale}/request`}
                 label={sections[locale].comingSoonBadge}
               />
             ) : (

@@ -1,5 +1,11 @@
-import { beforeAll, afterAll, describe, expect, it } from "vitest";
-import { createTestDb, applyMigrations } from "@/lib/test/db";
+﻿import { beforeAll, afterAll, describe, expect, it } from "vitest";
+import type { PrismaClient } from "@prisma/client";
+import {
+  createTestDb,
+  applyMigrations,
+  dropTestSchema,
+  hasTestDatabase,
+} from "@/lib/test/db";
 import { NotFoundError } from "@/lib/errors";
 import { signMockCallback } from "@/lib/payments/providers/mock";
 import {
@@ -10,19 +16,30 @@ import {
   getPaymentById,
 } from "@/lib/services/payment-catalog";
 
-const { prisma: db, migrationsDir, migrationFolders } = createTestDb();
+// Built in beforeAll, not at module scope: without TEST_DATABASE_URL,
+// createTestDb throws, and a throw during import fails the file rather than
+// skipping it. These hooks are module-scoped and run even when the suite is
+// skipped, hence the guard inside each.
+let db: PrismaClient;
+let schema: string;
 
 beforeAll(async () => {
-  await applyMigrations(db, migrationsDir, migrationFolders);
+  if (!hasTestDatabase) return;
+  const t = createTestDb();
+  db = t.prisma;
+  schema = t.schema;
+  await applyMigrations(db, t.migrationsDir, t.migrationFolders, schema);
 });
 
 afterAll(async () => {
+  if (!hasTestDatabase) return;
+  await dropTestSchema(db, schema);
   await db.$disconnect();
 });
 
 async function seedOrder(orderNumber: string) {
   const user = await db.user.create({
-    data: { name: "عميل", email: `${orderNumber}@example.com`, passwordHash: "x" },
+    data: { name: "Ø¹Ù…ÙŠÙ„", email: `${orderNumber}@example.com`, passwordHash: "x" },
   });
   return db.order.create({
     data: {
@@ -33,7 +50,7 @@ async function seedOrder(orderNumber: string) {
   });
 }
 
-describe("payment-catalog", () => {
+describe.skipIf(!hasTestDatabase)("payment-catalog", () => {
   it("initiates a bank-transfer payment as PENDING with no fake redirect (create)", async () => {
     const order = await seedOrder("ORD-BANK-1");
     const payment = await initiatePayment({ orderId: order.id, provider: "BANK_TRANSFER" }, db);

@@ -1367,3 +1367,142 @@ in the section. **Not verified:** playback itself. The preview runs hidden,
 where autoplay is refused and IntersectionObserver never fires, so the loop, the
 scrim's real contrast against moving frames, and the glass over live footage all
 need a real browser.
+
+---
+
+## ADR-038 — PostgreSQL everywhere; ADR-008's dev/production split retired
+
+**Date:** 2026-08-14 · **Status:** accepted · **Supersedes ADR-008's "one
+schema, two providers" and the runtime branch ADR-027 left behind**
+
+Triggered by the first real deployment attempt, which surfaced that the
+production database story did not work.
+
+**The split was never reachable.** ADR-008 planned SQLite in development and
+PostgreSQL in production. `schema.prisma` declared `sqlite` while
+`src/lib/prisma.ts` selected the Postgres adapter whenever `DATABASE_URL`
+looked like a Postgres URL — and the schema's own comment, three lines above
+the provider, already said why that is impossible: Prisma 7 resolves the
+provider statically at `generate` time, and one generated client cannot serve
+two dialects. The file and the comment contradicted each other, and the comment
+was right. `VERCEL_DEPLOYMENT.md` compounded it by claiming the migration was
+done when only the adapter package had been added.
+
+Deploying forced a choice. Production picks Postgres, so everything does.
+
+**What changed:** provider to `postgresql`; the four SQLite migrations replaced
+by a single Postgres init, generated offline with `prisma migrate diff` (no
+database required) since no Postgres instance existed and there was no history
+worth preserving; `migration_lock.toml` updated; `better-sqlite3` and its
+adapter removed — a native module a serverless runtime could never have used;
+`prisma generate` added to `build` and `postinstall`, without which a fresh
+Vercel install has no client to import and the build fails outright.
+
+**The client is now lazy, and that matters more than it sounds.** `proxy.ts`
+imports `@/auth`, which imports Prisma, so a client constructed at module load
+was being constructed on **every request to every route** — including the 86
+static marketing pages that never query anything. On a deployment without
+`DATABASE_URL` that construction throws, and the entire site fails rather than
+the four or five routes that actually need data. `prisma` is now a `Proxy` that
+builds the real client on first property access, so both the cost and the
+failure land only where a query is genuinely issued. Verified: the production
+build completes and prerenders all 86 pages with no database reachable.
+
+**Tests lost their free ride, and skip honestly rather than pass hollow.** The
+suites replayed migration SQL into an in-memory SQLite database, which is not
+available for Postgres — `@prisma/adapter-pglite` does not exist. They now take
+`TEST_DATABASE_URL`, give each run its own randomly-named schema (pinned with
+`options: -c search_path=…` so it binds every pooled connection, not just the
+one that ran a `SET`), and drop it afterwards. Without that variable the three
+suites skip: 31 passed, 22 skipped. Making them pass without a database would
+be exactly the fabricated success CLAUDE.md §11 forbids.
+
+**Two smaller deploy blockers cleared.** `vercel.json` mapped `DATABASE_URL` to
+`@database_url`, the retired secret syntax, which fails a build when the secret
+does not exist; environment variables belong in the dashboard. And `PrismaPg`
+takes a node-postgres `PoolConfig`, so the key is `connectionString` — the
+previous code passed `url`, which is silently ignored.
+
+**Cost, stated plainly.** Local development now needs a PostgreSQL server;
+there is no zero-setup SQLite path any more. That is the price of the schema
+being able to exist in production at all, and it removes a whole class of
+"works locally, breaks deployed" divergence.
+
+**Not verified.** No PostgreSQL server was reachable from this environment, so
+the init migration has never been applied, the seed has never run against
+Postgres, and the reworked test harness has never executed. What *is* verified
+is that the app builds and prerenders every page without a database.
+
+---
+
+## ADR-039 — Post-deployment corrections, and what the deployed build taught
+
+**Date:** 2026-08-15 · **Status:** accepted
+
+Four defects found by looking at the deployed preview rather than the source.
+Recorded together because they share a lesson: each was invisible locally and
+obvious on screen.
+
+**Display type is fluid, not stepped.** The hero used `lg:text-6xl
+xl:text-7xl`, and breakpoints respond only to viewport *width* — so a wide but
+short laptop got the largest size in the scale with the least room for it. The
+headline ran to three lines and pushed its own subtitle below the fold.
+`--text-display` and `--text-display-sm` clamp on both axes with
+`min(vw, vh)`, so the type backs off when either dimension is tight. Measured:
+1920×940 → 72px, 1920×640 → 58px as the height constraint takes over,
+390×844 → 36px. Hero padding is fluid for the same reason.
+
+The first diagnosis was wrong. The reported symptom was "too bold", and weight
+was reduced first; that was a real improvement — 700 at 120px is shouting, and
+weight now steps *down* as size goes up — but it was not the fault. The fault
+was scale.
+
+**The hero's first glass panel never rendered.** The entrance tween and the
+scrubbed scroll-exit tween both owned `z`/`y`/`x`/`rotationX`/`autoAlpha` on
+the same elements. A scrubbed ScrollTrigger samples its start values when it
+is *created* — mid-entrance — so it captured `autoAlpha: 0` and pinned it, and
+its 0.06 stagger meant panel 01 alone stayed invisible. The exit now animates
+the stage container, so the two tweens share no target, and carries
+`immediateRender: false`. The general rule: never let two tweens own the same
+property on the same element, and be wary of creating a scrubbed trigger while
+anything else is in flight.
+
+**The drawer opened ten thousand pixels below the viewport.** `inset-block-0`
+and `inset-inline-0` are not Tailwind utilities. They read correctly as
+logical properties and survive review, but compile to nothing — so the panel
+had no `top` and fell back to its static position: `fixed` at `top: 10632px`.
+The overlay is a separate element with valid classes, so it dimmed the page
+and the drawer looked like it opened and did nothing. Now `inset-y-0` /
+`inset-x-0`, which lose nothing: the block axis runs top-to-bottom in every
+locale, and pinning both edges is symmetric. Pre-existing, but only reachable
+below `xl`, so raising the bar's breakpoint to `2xl` is what exposed it.
+
+**The navbar carried fourteen things.** Wordmark, eight nav links, a globe,
+three language links, a CTA. In Arabic the labels are long enough that the row
+wrapped and the header grew to ~110px. The language switcher collapses to one
+native `<details>` in the navbar — still real links, still works without JS,
+dismissing on Escape and outside click — while the footer keeps the inline
+form, where there is room and three visible options are more discoverable. Nav
+labels take `whitespace-nowrap`, and the desktop bar now needs `2xl` (1440)
+rather than `xl` (1280); between those widths the drawer is the honest answer.
+Result in Arabic at 1850px: header 73px, one row, 287px of headroom.
+
+**Two rules clarified rather than changed.** §9's `100vw` ban is about
+*lengths*; an `<img sizes>` attribute is a hint to the image picker and lays
+nothing out, and `next/image` with `fill` has no other correct idiom. §6's
+"never raw hex" cannot hold in `src/components/three/`, where materials and
+lights cannot read CSS custom properties — those literals must be kept in step
+with the tokens by hand. Both are now written down, so the next reader neither
+"fixes" correct code nor believes the codebase violates itself.
+
+**One genuine violation fixed:** `Modal` sized itself `w-[calc(100vw-2rem)]`.
+Now `100%` — for a fixed element the containing block is the viewport, so the
+width is identical without counting pre-existing overflow.
+
+**Process note.** Several PowerShell passes in this session used
+`Get-Content -Raw`, which reads as ANSI under Windows PowerShell 5.1 and
+corrupted UTF-8 em-dashes into mojibake across seven files; repaired with
+explicit `UTF8Encoding`. And an audit sweep using `src/**/*.tsx` silently
+matched only one directory level, reporting "clean" for rules that did have
+hits. Both are reasons to prefer the dedicated file tools, and to distrust a
+"clean" result that was not shown the file count it scanned.

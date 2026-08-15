@@ -33,7 +33,7 @@ export function WebDevelopment({
 
           {/* Quiet rise, matching `SectionHeader`. */}
           <Reveal delay={0.04}>
-            <h2 className="mt-5 text-3xl font-bold md:text-4xl">
+            <h2 className="mt-5 text-3xl font-semibold md:text-4xl">
               {dict.webDevelopment.title}
             </h2>
           </Reveal>
