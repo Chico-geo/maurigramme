@@ -53,22 +53,25 @@ export function Navbar({
           <Wordmark />
         </Link>
 
-        {/* Eight items in Arabic need real room; below xl they move into the
-            drawer rather than being crushed or wrapped. */}
-        <nav aria-label={dict.footer.navigation} className="hidden xl:block">
+        {/* Eight items in Arabic need real room. `xl` (1280) was not enough
+            once the wordmark, the language control and the CTA were also in
+            the row — the labels wrapped instead. They move into the drawer up
+            to `2xl` (1440) rather than being crushed. */}
+        <nav aria-label={dict.footer.navigation} className="hidden 2xl:block">
           <NavLinks items={items} />
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <LanguageSwitcher
+            compact
             current={locale}
             label={dict.common.changeLanguage}
-            className="hidden md:flex"
+            className="hidden md:block"
           />
           <Button asChild size="sm" className="hidden sm:inline-flex">
             <Link href={`/${locale}/request`}>{dict.cta.request}</Link>
           </Button>
-          <div className="xl:hidden">
+          <div className="2xl:hidden">
             <MobileNav
               items={items}
               ctaHref={`/${locale}/request`}
