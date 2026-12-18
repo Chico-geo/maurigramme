@@ -24,7 +24,7 @@ export function Navbar({
   dict: Dictionary;
   overlay?: boolean;
 }) {
-  const items = primaryNav.map(({ key, href }) => ({
+  const items = primaryNav.filter(({key}) => key !== "contact" && key !== "software").map(({ key, href }) => ({
     href: `/${locale}${href}`,
     label: dict.nav[key],
   }));

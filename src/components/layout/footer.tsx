@@ -30,13 +30,13 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-24 border-t border-border-subtle bg-surface-raised">
+    <footer className="mt-12 md:mt-24 border-t border-border-subtle bg-surface-raised">
       <Container className="py-20">
         <div className="flex flex-col gap-14 lg:flex-row lg:items-start lg:justify-between lg:gap-20">
           <div className="max-w-md">
             {/* Larger than the navbar's lockup: at the top of the page the
                 mark identifies, at the bottom it signs off. */}
-            <Wordmark className="text-2xl" />
+            <Wordmark className="text-lg sm:text-2xl" />
 
             <p className="mt-6 text-lg text-text-muted">{dict.meta.tagline}</p>
 

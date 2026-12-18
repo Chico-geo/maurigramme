@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { DiamondRule } from "@/components/brand/diamond-rule";
 import { cn } from "@/lib/cn";
 
@@ -20,16 +20,7 @@ export function AnimatedText({
   className,
   as: Tag = "h2",
   delay = 0,
-  /**
-   * Start on mount rather than on intersection.
-   *
-   * Defaults to true for `h1` because a page's top heading is above the fold
-   * by definition — and it is almost always the LCP element. Gating it on
-   * `whileInView` means it stays at `y: 110%` (visually empty) until
-   * hydration runs and IntersectionObserver fires, so a slow bundle delays
-   * the largest paint for no benefit: the element was never off-screen.
-   * Below-the-fold headings (the closing CTA) still wait for the scroll.
-   */
+  /** Render the hero heading immediately, including before hydration. */
   immediate = Tag === "h1",
 }: {
   text: string;
@@ -38,10 +29,9 @@ export function AnimatedText({
   delay?: number;
   immediate?: boolean;
 }) {
-  const reduced = useReducedMotion();
   const words = text.split(" ");
 
-  if (reduced) {
+  if (immediate) {
     return <Tag className={className}>{text}</Tag>;
   }
 
@@ -52,10 +42,10 @@ export function AnimatedText({
       {words.map((word, i) => (
         <span
           key={`${word}-${i}`}
-          className="inline-block overflow-hidden align-bottom"
+          className="mg-word inline-block max-w-full overflow-hidden align-bottom"
         >
           <motion.span
-            className="inline-block"
+            className="inline-block max-w-full"
             initial={{ y: "110%" }}
             {...(immediate
               ? { animate: { y: 0 } }

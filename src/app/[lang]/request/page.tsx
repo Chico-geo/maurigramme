@@ -6,7 +6,6 @@ import { pageMetadata } from "@/lib/seo";
 
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { WhatsAppFloatingButton } from "@/components/whatsapp/whatsapp-floating-button";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { Container } from "@/components/layout/container";
 import { AnimatedText, SectionLabel } from "@/components/motion/animated-text";
@@ -64,7 +63,6 @@ export default async function RequestPage(props: PageProps<"/[lang]/request">) {
       </main>
 
       <Footer locale={locale} dict={dict} />
-      <WhatsAppFloatingButton label={dict.cta.whatsapp} locale={locale} />
     </>
   );
 }

@@ -74,16 +74,16 @@ export const softwareEmptyState: Record<
   ar: {
     title: "متجر البرامج قريباً",
     body: "نعمل على إتاحة تراخيص واشتراكات برمجية أصلية عبر اتفاقيات رسمية مع الموزّعين. لا نبيع نسخاً مقرصنة أو مفاتيح غير قانونية.",
-    cta: "أبلغني عند الإطلاق",
+    cta: "استفسر عن البرامج",
   },
   fr: {
     title: "La boutique logicielle arrive bientôt",
     body: "Nous travaillons à proposer des licences et abonnements logiciels originaux via des accords officiels avec les distributeurs. Nous ne vendons ni copies piratées ni clés illégales.",
-    cta: "Prévenez-moi du lancement",
+    cta: "Demander un renseignement",
   },
   en: {
     title: "The software store is coming soon",
     body: "We're working to offer genuine software licences and subscriptions through official agreements with distributors. We do not sell pirated copies or illegal keys.",
-    cta: "Notify me at launch",
+    cta: "Ask about software",
   },
 };

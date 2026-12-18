@@ -11,9 +11,9 @@ export const primaryNav = [
   { key: "portfolio", href: "/portfolio" },
   { key: "software", href: "/software" },
   { key: "webDevelopment", href: "/web-development" },
-  { key: "about", href: "/about" },
-  { key: "faq", href: "/faq" },
-  { key: "contact", href: "/contact" },
+  { key: "about", href: "#about" },
+  { key: "faq", href: "#faq" },
+  { key: "contact", href: "/request" },
 ] as const satisfies ReadonlyArray<{
   key: keyof Dictionary["nav"];
   href: string;

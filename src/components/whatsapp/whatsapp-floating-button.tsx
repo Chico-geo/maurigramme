@@ -22,7 +22,7 @@ export function WhatsAppFloatingButton({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="group fixed bottom-5 start-5 z-(--z-sticky) grid size-14 place-items-center rounded-pill bg-accent-technical text-text-on-accent shadow-[0_10px_30px_-8px_rgb(24_168_121/0.5)] transition-transform duration-(--duration-fast) ease-(--ease-out-soft) hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
+      className="mg-chat group fixed bottom-5 start-5 z-(--z-sticky) hidden xl:grid size-14 place-items-center rounded-pill bg-accent-technical text-text-on-accent shadow-[0_10px_30px_-8px_rgb(24_168_121/0.5)] transition-transform duration-(--duration-fast) ease-(--ease-out-soft) hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
     >
       <WhatsAppIcon className="size-7" />
     </a>

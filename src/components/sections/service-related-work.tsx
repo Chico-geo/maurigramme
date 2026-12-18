@@ -18,6 +18,7 @@ export function ServiceRelatedWork({
     (item) => item.service === service.slug,
   );
 
+  if (!related.length && service.slug !== "web-development") return null;
   return (
     <Section id="related-work">
       <SectionHeader
@@ -30,10 +31,11 @@ export function ServiceRelatedWork({
           items={related}
           locale={locale}
           emptyState={{
+            label: dict.nav.portfolio,
             title: dict.portfolio.noResultsTitle,
             body: dict.portfolio.noResultsBody,
             cta: dict.cta.request,
-            href: `/${locale}/contact`,
+            href: `/${locale}/request`,
           }}
         />
       </div>

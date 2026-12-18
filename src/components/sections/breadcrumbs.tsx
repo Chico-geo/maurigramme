@@ -29,7 +29,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
               ) : (
                 <Link
                   href={item.href}
-                  className="transition-colors duration-(--duration-fast) hover:text-text-primary"
+                  className="inline-flex min-h-11 items-center transition-colors duration-(--duration-fast) hover:text-text-primary"
                 >
                   {item.label}
                 </Link>

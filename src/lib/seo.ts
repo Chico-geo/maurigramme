@@ -3,10 +3,11 @@ import { locales, localeTag, defaultLocale, type Locale } from "@/i18n/config";
 import { site } from "@/content/site";
 
 /** No trailing slash — every builder below appends its own leading slash. */
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://maurigramme.com").replace(
-  /\/$/,
-  "",
-);
+const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
+// Ignore the retired team alias while allowing a future custom domain.
+export const siteUrl = !configuredOrigin || configuredOrigin === "https://maurigramme-chico-s-projects13.vercel.app"
+  ? "https://maurigramme-delta.vercel.app"
+  : configuredOrigin;
 
 /** `ar-MR` → `ar_MR`, matching OpenGraph's locale format. */
 function ogLocale(locale: Locale): string {

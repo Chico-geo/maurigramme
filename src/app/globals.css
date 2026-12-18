@@ -502,3 +502,17 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Keep anchors and form errors below the sticky navigation. */
+:where(#about,#faq,form, input,textarea,select,[tabindex="-1"]) { scroll-margin-block-start: 6rem; }
+main :is(h1,h2,h3,p,dd) { overflow-wrap: anywhere; }
+main [id="portfolio"] { min-width: 0; }
+@media (max-width: 639px) {
+  main > section:not(:first-child) { padding-block: 3rem; }
+  main :is(input,textarea,select) { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mg-word > span { transform: none !important; }
+}
+@media (max-width: 1399px) { .mg-chat { display: none; } }
+body:has(footer:focus-within) .mg-chat { display: none; }

@@ -27,7 +27,13 @@ export function Hero3D({ className }: { className?: string }) {
   const tier = useRenderTier();
   const [canvasReady, setCanvasReady] = useState(false);
 
-  const wants3D = tier === "full" || tier === "reduced";
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 767px), (prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setTimeout(() => setIdle(true), 1500);
+    return () => window.clearTimeout(id);
+  }, []);
+  const wants3D = idle && (tier === "full" || tier === "reduced");
 
   // A frame's grace after mount before fading, so the first rendered frame is
   // a lit object rather than an empty canvas flashing over the fallback.

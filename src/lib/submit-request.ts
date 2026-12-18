@@ -10,9 +10,7 @@ import {
   type RequestErrorKey,
   type FileValidationError,
 } from "@/lib/validate-request";
-import { prisma } from "@/lib/prisma";
-import { storage } from "@/lib/storage";
-import { notify } from "@/lib/notifications";
+import { createHmac } from "node:crypto";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 export type RequestActionState =
@@ -23,33 +21,18 @@ export type RequestActionState =
       fileError?: FileValidationError;
     }
   | { status: "rate_limited" }
-  | { status: "success"; data: RequestInput; fileName: string | null };
+  | { status: "success"; receipt: string; fileName: string | null };
 
-// A public, unauthenticated endpoint that accepts up to a 10 MB upload is an
-// obvious abuse target (spam submissions, disk-fill via repeated uploads) —
-// CLAUDE.md §10/security-audit.md. Generous enough that a real visitor
-// retrying a validation error never trips it.
 const MAX_ATTEMPTS = 8;
 const WINDOW_MS = 10 * 60 * 1000;
 
-/**
- * Validation is the real security boundary (CLAUDE.md §10: never trust
- * client validation or a client-declared file type) — the server re-checks
- * every field and re-sniffs the file's magic bytes regardless of what the
- * client already checked.
- *
- * On success, this now also persists a `ProjectRequest` (and `File`, if one
- * was attached) — closing the gap ADR-026 flagged before Phase 08's
- * database existed. The client still hands the validated data to a
- * WhatsApp deep link; persistence is additive, not a replacement, and a
- * failure to persist never blocks that handoff — an admin-visible record
- * is a nice-to-have today, not yet the primary path.
- */
 export async function submitProjectRequest(
   _prev: RequestActionState,
   formData: FormData,
 ): Promise<RequestActionState> {
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip =
+    (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown";
   if (!checkRateLimit(`request:ip:${ip}`, MAX_ATTEMPTS, WINDOW_MS)) {
     return { status: "rate_limited" };
   }
@@ -83,7 +66,8 @@ export async function submitProjectRequest(
   }
 
   if (!parsed.success || fileError) {
-    const fieldErrors: Partial<Record<keyof RequestInput, RequestErrorKey>> = {};
+    const fieldErrors: Partial<Record<keyof RequestInput, RequestErrorKey>> =
+      {};
     for (const issue of parsed.error?.issues ?? []) {
       const key = issue.path[0] as keyof RequestInput;
       if (!fieldErrors[key]) {
@@ -93,47 +77,57 @@ export async function submitProjectRequest(
     return { status: "error", fieldErrors, fileError };
   }
 
+  const secret = process.env.MG_WRITE_KEY?.trim();
+  const apiKey = process.env.MG_PUBLISHABLE_KEY?.trim();
+  const failed = { status: "error", fieldErrors: {} } as const;
+  if (!secret || !apiKey) return failed;
+  // Same draft + retry returns the original receipt after an ambiguous timeout.
+  const draft = String(formData.get("draft") ?? "");
+  if (!/^[0-9a-f-]{36}$/.test(draft)) return failed;
+  const hash = createHmac("sha256", secret)
+    .update(draft)
+    .update(JSON.stringify(parsed.data))
+    .update(fileName ?? "")
+    .update(fileBuffer ?? "")
+    .digest("hex");
+  const ticket =
+    hash.slice(0, 8) +
+    "-" +
+    hash.slice(8, 12) +
+    "-" +
+    hash.slice(12, 16) +
+    "-" +
+    hash.slice(16, 20) +
+    "-" +
+    hash.slice(20, 32);
   try {
-    const service = await prisma.service.findUnique({
-      where: { slug: parsed.data.service },
-      select: { id: true },
-    });
-
-    let fileId: string | undefined;
-    if (fileBuffer && fileName && file instanceof File) {
-      await storage.put(fileName, fileBuffer);
-      const fileRow = await prisma.file.create({
-        data: {
-          fileName,
-          originalName: file.name,
-          mimeType: file.type || "application/octet-stream",
-          size: file.size,
-          path: fileName,
-          purpose: "PROJECT_REQUEST",
+    const response = await fetch(
+      "https://ltpasimvallrfgeudloz.supabase.co/rest/v1/rpc/maurigramme_receive",
+      {
+        redirect: "error",
+        method: "POST",
+        cache: "no-store",
+        signal: AbortSignal.timeout(12000),
+        headers: {
+          apikey: apiKey,
+          "x-mg-write": secret,
+          "Content-Type": "application/json",
         },
-      });
-      fileId = fileRow.id;
-    }
-
-    const request = await prisma.projectRequest.create({
-      data: {
-        fullName: parsed.data.fullName,
-        email: parsed.data.email,
-        phone: parsed.data.phone,
-        serviceId: service?.id,
-        projectType: parsed.data.projectType,
-        budget: parsed.data.budget,
-        deadline: parsed.data.deadline,
-        description: parsed.data.description,
-        fileId,
+        body: JSON.stringify({
+          ticket,
+          bucket_key: createHmac("sha256", secret).update(ip).digest("hex"),
+          record_data: parsed.data,
+          file_name: fileName,
+          file_data: fileBuffer?.toString("base64") ?? null,
+        }),
       },
-    });
-    await notify("PROJECT_REQUEST", { requestId: request.id });
-  } catch (err) {
-    // Persistence is additive (see doc comment above) — log and continue
-    // to the WhatsApp handoff rather than failing a validated submission.
-    console.error("Failed to persist project request:", err);
+    );
+    if (!response.ok) return failed;
+    const receipt: unknown = await response.json();
+    if (receipt === "limited") return { status: "rate_limited" };
+    if (receipt !== ticket) return failed;
+    return { status: "success", receipt, fileName };
+  } catch {
+    return failed;
   }
-
-  return { status: "success", data: parsed.data, fileName };
 }

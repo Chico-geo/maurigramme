@@ -23,7 +23,11 @@ export function RequestReview({
     [dict.request.fields.service, service?.title ?? data.service],
     [
       dict.request.fields.projectType,
-      dict.webDevelopment.types[data.projectType as WebsiteType],
+      data.projectType === "service"
+        ? (service?.title ?? dict.request.service)
+        : data.projectType === "other"
+          ? dict.request.other
+          : dict.webDevelopment.types[data.projectType as WebsiteType],
     ],
     [
       dict.request.fields.budget,
@@ -41,12 +45,14 @@ export function RequestReview({
         {dict.request.reviewTitle}
       </h3>
       <dl className="mt-4 space-y-2.5 text-sm">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4">
-            <dt className="text-text-muted">{label}</dt>
-            <dd className="text-end text-text-primary">{value}</dd>
-          </div>
-        ))}
+        {rows
+          .filter(([, value]) => value)
+          .map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-4">
+              <dt className="text-text-muted">{label}</dt>
+              <dd className="min-w-0 text-end text-text-primary">{value}</dd>
+            </div>
+          ))}
       </dl>
       <p className="mt-4 border-t border-border-subtle pt-4 text-sm text-text-muted">
         {data.description}

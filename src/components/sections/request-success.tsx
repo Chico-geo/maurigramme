@@ -8,13 +8,13 @@ import type { Locale } from "@/i18n/config";
 export function RequestSuccess({
   dict,
   locale,
-  message,
+  receipt,
   fileName,
   onReset,
 }: {
   dict: Dictionary;
   locale: Locale;
-  message: string;
+  receipt: string;
   fileName: string | null;
   onReset: () => void;
 }) {
@@ -27,11 +27,11 @@ export function RequestSuccess({
         />
       </span>
 
-      <h2 className="mt-6 text-2xl font-semibold">
+      <h2 tabIndex={-1} ref={el => {el?.focus()}} className="mt-6 text-2xl font-semibold">
         {dict.request.success.title}
       </h2>
       <p className="mx-auto mt-4 max-w-md text-base text-text-muted">
-        {dict.request.success.body}
+        {dict.request.success.body}<br /><bdi className="break-all">{receipt}</bdi>
       </p>
 
       {fileName && (
@@ -43,7 +43,7 @@ export function RequestSuccess({
       <div className="mt-8 flex flex-col items-center gap-3">
         <WhatsAppButton
           locale={locale}
-          context={{ type: "raw", message }}
+          context={{ type: "general" }}
           size="lg"
           magnetic
           className="w-full sm:w-auto"

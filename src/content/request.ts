@@ -37,4 +37,4 @@ export const acceptedFileTypes = {
   ],
 } as const;
 
-export const maxFileSizeBytes = 10 * 1024 * 1024; // 10 MB
+export const maxFileSizeBytes = 2 * 1024 * 1024; // 2 MiB

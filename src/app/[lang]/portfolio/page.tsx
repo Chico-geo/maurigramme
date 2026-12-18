@@ -81,13 +81,13 @@ export default async function PortfolioPage(
 
         <section className="py-16 md:py-24">
           <Container>
-            <PortfolioFilter
+            {portfolioItems.length > 0 && <PortfolioFilter
               locale={locale}
               categories={portfolioCategories}
               active={isKnownCategory ? active : undefined}
               allLabel={dict.portfolio.filterAll}
               filterLabel={dict.portfolio.filterLabel}
-            />
+            />}
 
             <div className="mt-10">
               <PortfolioGrid
@@ -103,14 +103,14 @@ export default async function PortfolioPage(
                         title: portfolioEmptyState[locale].title,
                         body: portfolioEmptyState[locale].body,
                         cta: portfolioEmptyState[locale].cta,
-                        href: `/${locale}/contact`,
+                        href: `/${locale}/request`,
                         label: sections[locale].placeholderBadge,
                       }
                     : {
                         title: dict.portfolio.noResultsTitle,
                         body: dict.portfolio.noResultsBody,
                         cta: dict.cta.request,
-                        href: `/${locale}/contact`,
+                        href: `/${locale}/request`,
                       }
                 }
               />

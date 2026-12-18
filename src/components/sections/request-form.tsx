@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState, type ChangeEvent } from "react";
+import { useTransition, useRef, useState, type ChangeEvent } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { services } from "@/content/services";
@@ -8,7 +8,8 @@ import { budgetRanges, deadlineOptions } from "@/content/request";
 import { websiteTypes } from "@/content/web-development";
 import { validateFileShape } from "@/lib/validate-request";
 import { submitProjectRequest } from "@/lib/submit-request";
-import { buildRequestMessage } from "@/lib/request-message";
+import { whatsappContextUrl } from "@/lib/whatsapp";
+import type { RequestActionState } from "@/lib/submit-request";
 import { cn } from "@/lib/cn";
 
 import { Field } from "@/components/ui/field";
@@ -37,9 +38,19 @@ export function RequestForm({
   dict: Dictionary;
   locale: Locale;
 }) {
-  const [state, formAction, isPending] = useActionState(submitProjectRequest, {
-    status: "idle" as const,
-  });
+  const [state, setState] = useState<RequestActionState>({ status: "idle" });
+  const [isPending, startTransition] = useTransition();
+  const [service, setService] = useState("");
+  const draft = useRef("");
+  function move(next: number) {
+    setStep(next);
+    setState({ status: "idle" });
+    requestAnimationFrame(() => {
+      const title = formRef.current?.querySelector<HTMLElement>("[data-step]");
+      title?.focus({ preventScroll: true });
+      title?.scrollIntoView({ block: "start" });
+    });
+  }
   const [step, setStep] = useState(0);
   const [stepErrors, setStepErrors] = useState<Record<string, string>>({});
   const [reviewData, setReviewData] = useState<Record<string, string>>({});
@@ -48,12 +59,11 @@ export function RequestForm({
   const formRef = useRef<HTMLFormElement>(null);
 
   if (state.status === "success") {
-    const message = buildRequestMessage(state.data, dict, state.fileName);
     return (
       <RequestSuccess
         locale={locale}
         dict={dict}
-        message={message}
+        receipt={state.receipt}
         fileName={state.fileName}
         onReset={() => window.location.reload()}
       />
@@ -71,6 +81,21 @@ export function RequestForm({
     for (const f of fields) {
       const value = fd.get(f);
       const str = typeof value === "string" ? value.trim() : "";
+      if (f === "phone" || f === "email") {
+        if (
+          !str &&
+          (String(fd.get("email")).trim() || String(fd.get("phone")).trim())
+        )
+          continue;
+        if (!str) {
+          errors[f] = dict.request.one;
+          continue;
+        }
+      }
+      if (f === "fullName" && str && str.length < 2) {
+        errors[f] = dict.request.errors.tooShort;
+        continue;
+      }
       if (!str) {
         errors[f] = dict.request.errors.required;
       } else if (f === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str)) {
@@ -83,6 +108,12 @@ export function RequestForm({
     }
 
     setStepErrors(errors);
+    const first = Object.keys(errors)[0];
+    if (first)
+      requestAnimationFrame(() => {
+        const field = formRef.current?.elements.namedItem(first);
+        if (field instanceof HTMLElement) field.focus();
+      });
     return Object.keys(errors).length === 0;
   }
 
@@ -99,7 +130,7 @@ export function RequestForm({
       setReviewData(snapshot);
     }
 
-    setStep((s) => s + 1);
+    move(step + 1);
   }
 
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
@@ -110,6 +141,7 @@ export function RequestForm({
       return;
     }
     const error = validateFileShape(file);
+    setState({ status: "idle" });
     setFileError(error ? dict.request.errors[error] : null);
     setFileName(error ? null : file.name);
   }
@@ -126,10 +158,47 @@ export function RequestForm({
   return (
     <form
       ref={formRef}
-      action={formAction}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (step < 2) {
+          handleNext();
+          return;
+        }
+        if (fileError || isPending) return;
+        const fd = readForm();
+        draft.current ||= crypto.randomUUID();
+        fd.set("draft", draft.current);
+        startTransition(async () => {
+          try {
+            const result = await submitProjectRequest({ status: "idle" }, fd);
+            if (
+              result.status === "error" &&
+              Object.keys(result.fieldErrors).length
+            ) {
+              const errors = Object.fromEntries(
+                Object.entries(result.fieldErrors).map(([key, value]) => [
+                  key,
+                  dict.request.errors[value],
+                ]),
+              );
+              const first = Object.keys(errors)[0];
+              setStepErrors(errors);
+              setStep(contactFields.some((field) => field === first) ? 0 : 1);
+              requestAnimationFrame(() => {
+                const control = formRef.current?.elements.namedItem(first);
+                if (control instanceof HTMLElement) control.focus();
+              });
+            }
+            setState(result);
+          } catch {
+            setState({ status: "error", fieldErrors: {} });
+          }
+        });
+      }}
       noValidate
       className="mx-auto max-w-2xl"
     >
+      <p className="mb-5 text-sm text-text-muted">{dict.request.privacy}</p>
       <ol className="flex items-center gap-2" aria-label={dict.request.title}>
         {steps.map((s, i) => (
           <li key={s} className="flex flex-1 items-center gap-2">
@@ -160,7 +229,12 @@ export function RequestForm({
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-sm text-text-subtle sm:hidden" aria-live="polite">
+      <p
+        data-step
+        tabIndex={-1}
+        className="mt-3 text-sm text-text-muted"
+        aria-live="polite"
+      >
         {dict.request.stepOf
           .replace("{current}", String(step + 1))
           .replace("{total}", String(steps.length))}
@@ -176,30 +250,29 @@ export function RequestForm({
         >
           <Input
             name="fullName"
+            maxLength={120}
             autoComplete="name"
             placeholder={dict.request.placeholders.fullName}
           />
         </Field>
         <Field
           label={dict.request.fields.email}
-          required
+          helper={dict.request.one}
           error={stepErrors.email}
         >
           <Input
             type="email"
             name="email"
+            maxLength={200}
             autoComplete="email"
             placeholder={dict.request.placeholders.email}
           />
         </Field>
-        <Field
-          label={dict.request.fields.phone}
-          required
-          error={stepErrors.phone}
-        >
+        <Field label={dict.request.fields.phone} error={stepErrors.phone}>
           <Input
             type="tel"
             name="phone"
+            maxLength={30}
             autoComplete="tel"
             placeholder={dict.request.placeholders.phone}
           />
@@ -212,7 +285,11 @@ export function RequestForm({
           required
           error={stepErrors.service}
         >
-          <NativeSelect name="service" defaultValue="">
+          <NativeSelect
+            name="service"
+            defaultValue=""
+            onChange={(e) => setService(e.target.value)}
+          >
             <option value="" disabled>
               {dict.request.selectService}
             </option>
@@ -228,15 +305,22 @@ export function RequestForm({
           required
           error={stepErrors.projectType}
         >
-          <NativeSelect name="projectType" defaultValue="">
+          <NativeSelect key={service} name="projectType" defaultValue="">
             <option value="" disabled>
               {dict.request.selectProjectType}
             </option>
-            {websiteTypes.map((t) => (
-              <option key={t} value={t}>
-                {dict.webDevelopment.types[t]}
+            {service === "web-development" &&
+              websiteTypes.map((t) => (
+                <option key={t} value={t}>
+                  {dict.webDevelopment.types[t]}
+                </option>
+              ))}
+            {service && service !== "web-development" && (
+              <option value="service">
+                {services[locale].find((item) => item.slug === service)?.title}
               </option>
-            ))}
+            )}
+            <option value="other">{dict.request.other}</option>
           </NativeSelect>
         </Field>
         <Field
@@ -278,6 +362,7 @@ export function RequestForm({
         >
           <Textarea
             name="description"
+            maxLength={2000}
             placeholder={dict.request.placeholders.description}
           />
         </Field>
@@ -306,7 +391,15 @@ export function RequestForm({
 
       {activeErrorMessage && (
         <p role="alert" className="mt-6 text-sm text-status-danger">
-          {activeErrorMessage}
+          {activeErrorMessage}{" "}
+          <a
+            className="underline"
+            target="_blank"
+            rel="noopener noreferrer"
+            href={whatsappContextUrl({ type: "general" }, locale)}
+          >
+            {dict.request.success.whatsappCta}
+          </a>
         </p>
       )}
 
@@ -315,7 +408,8 @@ export function RequestForm({
           <Button
             type="button"
             variant="ghost"
-            onClick={() => setStep((s) => s - 1)}
+            disabled={isPending}
+            onClick={() => move(step - 1)}
           >
             {dict.request.back}
           </Button>
@@ -328,7 +422,11 @@ export function RequestForm({
             {dict.request.next}
           </Button>
         ) : (
-          <MagneticButton type="submit" size="lg" disabled={isPending}>
+          <MagneticButton
+            type="submit"
+            size="lg"
+            disabled={isPending || Boolean(fileError)}
+          >
             {isPending ? dict.request.submitting : dict.request.submit}
           </MagneticButton>
         )}

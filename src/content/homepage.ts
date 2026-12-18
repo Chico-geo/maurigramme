@@ -24,7 +24,7 @@ export const hero: Record<
   }
 > = {
   ar: {
-    headline: "نحوّل أفكارك الرقمية إلى واقع",
+    headline: "هويات ومواقع لأعمال تنمو",
     subtitle:
       "تصميم، مونتاج، تطوير مواقع، حلول رقمية وبرامج احترافية — كل ما يحتاجه مشروعك الرقمي في مكان واحد.",
     cta: "اكتشف خدماتنا",
@@ -32,7 +32,7 @@ export const hero: Record<
     scrollHint: "مرّر للأسفل",
   },
   fr: {
-    headline: "Nous transformons vos idées numériques en réalité",
+    headline: "Identités et sites pour les entreprises",
     subtitle:
       "Design, montage, développement web, solutions numériques et logiciels professionnels — tout ce dont votre projet a besoin, au même endroit.",
     cta: "Découvrir nos services",
@@ -40,7 +40,7 @@ export const hero: Record<
     scrollHint: "Faites défiler",
   },
   en: {
-    headline: "We turn your digital ideas into reality",
+    headline: "Brands and websites for growing businesses",
     subtitle:
       "Design, video, web development, digital solutions and professional software — everything your project needs, in one place.",
     cta: "Explore our services",

@@ -24,7 +24,7 @@
     "home": "Accueil",
     "services": "Services",
     "portfolio": "Réalisations",
-    "software": "Logiciels",
+    "software": "Logiciels (bientôt)",
     "webDevelopment": "Développement web",
     "about": "À propos",
     "faq": "FAQ",
@@ -183,7 +183,7 @@
   "request": {
     "eyebrow": "Demande de projet",
     "title": "Démarrons votre projet",
-    "subtitle": "Donnez-nous les détails, nous revenons vers vous rapidement avec un plan clair.",
+    "subtitle": "Vérifiez vos coordonnées avant l’envoi.",
     "stepOf": "Étape {current} sur {total}",
     "steps": {
       "contact": "Coordonnées",
@@ -224,7 +224,7 @@
       "one-to-three-months": "D'un à trois mois",
       "flexible": "Flexible, pas d'échéance fixe"
     },
-    "fileHint": "PDF, image ou document Word — 10 Mo maximum",
+    "fileHint": "PDF, image ou document Word — 2 Mo maximum",
     "removeFile": "Retirer le fichier",
     "optional": "facultatif",
     "next": "Suivant",
@@ -237,17 +237,21 @@
       "invalidEmail": "Saisissez un e-mail valide",
       "invalidPhone": "Saisissez un numéro de téléphone valide",
       "tooShort": "Le texte est trop court",
-      "fileTooLarge": "Le fichier dépasse 10 Mo",
+      "fileTooLarge": "Le fichier dépasse 2 Mo",
       "fileType": "Type de fichier non pris en charge",
       "generic": "Impossible d'envoyer la demande. Réessayez ou contactez-nous sur WhatsApp.",
       "tooManyAttempts": "Trop de demandes depuis cette connexion. Réessayez dans quelques minutes."
     },
     "success": {
-      "title": "Votre demande est prête à être envoyée",
-      "body": "Nous avons vérifié les détails, tout est correct. Pour finaliser, envoyez-la nous sur WhatsApp — si vous avez joint un fichier, joignez-le aussi là-bas, car WhatsApp ne peut pas recevoir de fichiers directement depuis le site.",
-      "whatsappCta": "Envoyer la demande sur WhatsApp",
+      "title": "Demande reçue",
+      "body": "Gardez cette référence pour le suivi. Aucun autre message n’est nécessaire.",
+      "whatsappCta": "Nous contacter sur WhatsApp",
       "newRequest": "Faire une nouvelle demande"
-    }
+    },
+    "one": "Indiquez votre e-mail ou votre téléphone.",
+    "service": "Prestation décrite",
+    "other": "Autre",
+    "privacy": "Vos coordonnées servent à répondre à votre demande. Votre demande et la pièce jointe facultative sont conservées dans un espace privé sur Supabase pour l’équipe Maurigramme. Évitez les documents sensibles. Pour demander l’accès ou la suppression, contactez-nous sur WhatsApp. Seule une salutation est préremplie."
   },
   "auth": {
     "signInTitle": "Connexion",

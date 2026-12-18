@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { budgetRanges, deadlineOptions, acceptedFileTypes, maxFileSizeBytes } from "@/content/request";
+import {
+  budgetRanges,
+  deadlineOptions,
+  acceptedFileTypes,
+  maxFileSizeBytes,
+} from "@/content/request";
 import { websiteTypes } from "@/content/web-development";
 import { serviceSlugs } from "@/content/services";
 
@@ -10,22 +15,42 @@ import { serviceSlugs } from "@/content/services";
  * than baked into the enum, so adding a service never requires touching this
  * file.
  */
-export const requestSchema = z.object({
-  fullName: z.string().trim().min(2).max(120),
-  email: z.string().trim().email().max(200),
-  phone: z.string().trim().min(6).max(30),
-  service: z.string().refine((slug) => serviceSlugs.some((s) => s === slug), {
-    message: "unknown service",
-  }),
-  projectType: z.enum(websiteTypes),
-  budget: z.enum(budgetRanges),
-  deadline: z.enum(deadlineOptions),
-  description: z.string().trim().min(20).max(2000),
-});
+export const requestSchema = z
+  .object({
+    fullName: z.string().trim().min(2).max(120),
+    email: z.string().trim().email().max(200).or(z.literal("")),
+    phone: z
+      .string()
+      .trim()
+      .min(6)
+      .max(30)
+      .refine((value) => value.replace(/\D/g, "").length >= 6)
+      .or(z.literal("")),
+    service: z.string().refine((slug) => serviceSlugs.some((s) => s === slug), {
+      message: "unknown service",
+    }),
+    projectType: z.enum([...websiteTypes, "service", "other"]),
+    budget: z.enum(budgetRanges),
+    deadline: z.enum(deadlineOptions),
+    description: z.string().trim().min(20).max(2000),
+  })
+  .refine((d) => Boolean(d.email || d.phone), { path: ["email"] })
+  .refine(
+    (d) =>
+      d.projectType === "other" ||
+      (d.service === "web-development"
+        ? d.projectType !== "service"
+        : d.projectType === "service"),
+    { path: ["projectType"] },
+  );
 
 export type RequestInput = z.infer<typeof requestSchema>;
 
-export type RequestErrorKey = "required" | "invalidEmail" | "invalidPhone" | "tooShort";
+export type RequestErrorKey =
+  | "required"
+  | "invalidEmail"
+  | "invalidPhone"
+  | "tooShort";
 
 /**
  * Zod's own issue messages are English and not meant for display — this
@@ -33,7 +58,10 @@ export type RequestErrorKey = "required" | "invalidEmail" | "invalidPhone" | "to
  * same four messages serve every locale, on both the client's per-step gate
  * and the server action's authoritative check.
  */
-export function errorKeyFor(field: keyof RequestInput, rawValue: unknown): RequestErrorKey {
+export function errorKeyFor(
+  field: keyof RequestInput,
+  rawValue: unknown,
+): RequestErrorKey {
   const isEmpty = typeof rawValue !== "string" || rawValue.trim() === "";
   if (isEmpty) return "required";
   if (field === "email") return "invalidEmail";
@@ -65,7 +93,9 @@ export function validateFileShape(file: File): FileValidationError | null {
  * or rename any file, so this is the check that actually matters — never
  * trust `file.type` (CLAUDE.md §10).
  */
-export async function validateFileContents(file: File): Promise<FileValidationError | null> {
+export async function validateFileContents(
+  file: File,
+): Promise<FileValidationError | null> {
   const shapeError = validateFileShape(file);
   if (shapeError) return shapeError;
 
@@ -73,7 +103,9 @@ export async function validateFileContents(file: File): Promise<FileValidationEr
   const expectedMime = allowedExtensions[ext];
   const signature = acceptedFileTypes[expectedMime];
 
-  const header = new Uint8Array(await file.slice(0, signature.length).arrayBuffer());
+  const header = new Uint8Array(
+    await file.slice(0, signature.length).arrayBuffer(),
+  );
   const matches = signature.every((byte, i) => header[i] === byte);
 
   return matches ? null : "fileType";
@@ -85,7 +117,12 @@ export async function validateFileContents(file: File): Promise<FileValidationEr
  * gets echoed or stored raw — only this sanitized form does.
  */
 export function sanitizeFileName(originalName: string): string {
-  const ext = originalName.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
+  const ext =
+    originalName
+      .split(".")
+      .pop()
+      ?.toLowerCase()
+      .replace(/[^a-z0-9]/g, "") || "bin";
   const stem = originalName
     .slice(0, originalName.length - ext.length - 1)
     .replace(/[^a-zA-Z0-9؀-ۿ _-]/g, "")

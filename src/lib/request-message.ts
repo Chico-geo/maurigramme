@@ -22,7 +22,7 @@ export function buildRequestMessage(
     `${dict.request.fields.email}: ${data.email}`,
     `${dict.request.fields.phone}: ${data.phone}`,
     `${dict.request.fields.service}: ${service?.title ?? data.service}`,
-    `${dict.request.fields.projectType}: ${dict.webDevelopment.types[data.projectType]}`,
+    `${dict.request.fields.projectType}: ${data.projectType === "service" || data.projectType === "other" ? dict.request[data.projectType] : dict.webDevelopment.types[data.projectType]}`,
     `${dict.request.fields.budget}: ${dict.request.budgetRanges[data.budget]}`,
     `${dict.request.fields.deadline}: ${dict.request.deadlineOptions[data.deadline]}`,
     `${dict.request.fields.description}: ${data.description}`,

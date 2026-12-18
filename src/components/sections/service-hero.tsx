@@ -30,7 +30,7 @@ export function ServiceHero({
         <Reveal>
           <Link
             href={`/${locale}/services`}
-            className="group inline-flex items-center gap-2 text-sm text-text-subtle transition-colors duration-(--duration-fast) hover:text-text-primary"
+            className="group inline-flex min-h-11 items-center gap-2 text-sm text-text-subtle transition-colors duration-(--duration-fast) hover:text-text-primary"
           >
             <Back
               aria-hidden="true"
@@ -40,19 +40,19 @@ export function ServiceHero({
           </Link>
         </Reveal>
 
-        <div className="mt-8 flex items-start gap-5">
+        <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:gap-5">
           <Icon
             className="mt-1 size-9 shrink-0 text-accent-premium"
             aria-hidden="true"
           />
-          <div>
+          <div className="min-w-0 max-w-full">
             <Reveal>
               <SectionLabel>{dict.services.eyebrow}</SectionLabel>
             </Reveal>
             <AnimatedText
               text={service.title}
               as="h1"
-              className="mt-4 max-w-3xl text-4xl font-bold leading-(--lh-tight) md:text-5xl lg:text-6xl"
+              className="mt-4 max-w-3xl text-[clamp(1.625rem,8vw,3rem)] font-bold leading-(--lh-tight) md:text-5xl lg:text-6xl"
             />
           </div>
         </div>

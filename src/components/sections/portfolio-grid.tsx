@@ -4,9 +4,8 @@ import {
   portfolioCategoryLabels,
   type PortfolioItem,
 } from "@/content/showcase";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
+import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 
 /**
  * Editorial showcase. The asymmetric span map is already in place, so real
@@ -20,15 +19,6 @@ const spanClasses = {
 
 const gridClasses =
   "grid auto-rows-[16rem] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3";
-
-/** The span map the real work will land in, used to draw the empty grid. */
-const ghostSpans = [
-  "wide",
-  "standard",
-  "tall",
-  "standard",
-  "standard",
-] as const;
 
 export function PortfolioGrid({
   items,
@@ -50,43 +40,61 @@ export function PortfolioGrid({
     label?: string;
   };
 }) {
-  if (items.length === 0) {
+  if (items.length === 0 && emptyState.label) {
+    const [type, summary, visit, start] = {
+      ar: [
+        "موقع شخصي · ثلاث لغات",
+        "موقع لمريم أحمد المامي، تقنيّة سامية في الصيانة الصناعية. يجمع مسارها المهني ومشروعها وشهاداتها وسيرتها الذاتية في صفحة واحدة بالعربية والفرنسية والإنجليزية.",
+        "زيارة الموقع",
+        "ابدأ مشروعك",
+      ],
+      fr: [
+        "Portfolio · Trois langues",
+        "Le parcours de Mariem Ahmed El Mamy, technicienne supérieure en maintenance industrielle, réuni sur une page avec son projet, ses certifications et son CV en accès direct. Navigation en français, arabe et anglais.",
+        "Voir le site",
+        "Démarrer un projet",
+      ],
+      en: [
+        "Personal website · Three languages",
+        "A portfolio for an industrial maintenance specialist brings her project, certifications and downloadable CV together with navigation in French, Arabic and English.",
+        "Visit live site",
+        "Start a project",
+      ],
+    }[locale];
     return (
-      // The absence is drawn as the grid itself rather than as a dashed box in
-      // place of it: the frame is built and waiting, which is a truer and more
-      // confident statement than an apology in a rectangle. The copy still
-      // says plainly that there is no work here yet (ADR-009).
-      <div className="relative">
-        <div className={gridClasses} aria-hidden="true">
-          {ghostSpans.map((span, i) => (
-            <div
-              key={i}
-              className={`rounded-lg border border-border-subtle/70 bg-surface-overlay/25 ${spanClasses[span]}`}
-            />
-          ))}
+      <article className="grid items-center gap-7 rounded-lg border border-border-strong bg-surface-base p-5 sm:p-9 lg:grid-cols-[1fr_1.4fr]">
+        <div
+          aria-hidden="true"
+          className="grid min-h-44 place-items-center rounded-lg bg-[radial-gradient(ellipse_at_bottom_left,#125344,#0c1412_75%)] py-10 text-6xl font-bold tracking-tight text-accent-premium"
+          dir="ltr"
+        >
+          MEM
         </div>
-
-        {/* Sits over the ghost cells, which are pure texture. The gradient
-            keeps the lower cells from competing with the copy. */}
-        <div className="absolute inset-0 grid place-items-center bg-linear-to-b from-transparent via-surface-base/75 to-surface-base/95 px-6">
-          <Reveal className="max-w-xl text-center">
-            {emptyState.label && (
-              <Badge variant="placeholder">{emptyState.label}</Badge>
-            )}
-            <h3 className="mt-5 text-2xl font-semibold">{emptyState.title}</h3>
-            <p className="mt-4 text-base text-text-muted">{emptyState.body}</p>
-
-            {emptyState.cta && emptyState.href && (
-              <Button asChild variant="outline" className="mt-8">
-                <Link href={emptyState.href}>{emptyState.cta}</Link>
-              </Button>
-            )}
-          </Reveal>
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-accent-premium">{type}</p>
+          <h3 className="mt-3 text-2xl font-semibold" dir="auto">
+            Mariem Ahmed El Mamy
+          </h3>
+          <p className="my-5 max-w-xl text-base text-text-muted">{summary}</p>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild>
+              <a
+                href="https://mariem-el-mamy-portfolio.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {visit} ↗
+              </a>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href={`/${locale}/request`}>{start}</Link>
+            </Button>
+          </div>
         </div>
-      </div>
+      </article>
     );
   }
-
+  if (!items.length) return <p>{emptyState.title}</p>;
   return (
     <RevealGroup className={gridClasses}>
       {items.map(({ slug, title, category, span }) => (

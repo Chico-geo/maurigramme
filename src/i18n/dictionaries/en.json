@@ -24,7 +24,7 @@
     "home": "Home",
     "services": "Services",
     "portfolio": "Work",
-    "software": "Software",
+    "software": "Software (coming soon)",
     "webDevelopment": "Web development",
     "about": "About",
     "faq": "FAQ",
@@ -183,7 +183,7 @@
   "request": {
     "eyebrow": "Project request",
     "title": "Let's start your project",
-    "subtitle": "Give us the details, and we'll get back to you with a clear plan shortly.",
+    "subtitle": "Review your contact details before sending.",
     "stepOf": "Step {current} of {total}",
     "steps": {
       "contact": "Contact information",
@@ -224,7 +224,7 @@
       "one-to-three-months": "One to three months",
       "flexible": "Flexible, no fixed date"
     },
-    "fileHint": "PDF, image, or Word document — 10 MB maximum",
+    "fileHint": "PDF, image, or Word document — 2 MB maximum",
     "removeFile": "Remove file",
     "optional": "optional",
     "next": "Next",
@@ -237,17 +237,21 @@
       "invalidEmail": "Enter a valid email address",
       "invalidPhone": "Enter a valid phone number",
       "tooShort": "This is too short",
-      "fileTooLarge": "The file exceeds 10 MB",
+      "fileTooLarge": "The file exceeds 2 MB",
       "fileType": "This file type isn't supported",
       "generic": "Couldn't send the request. Try again or contact us on WhatsApp.",
       "tooManyAttempts": "Too many requests from this connection. Please try again in a few minutes."
     },
     "success": {
-      "title": "Your request is ready to send",
-      "body": "We've checked the details and everything looks good. To finish, send it to us on WhatsApp — if you attached a file, attach it there too, since WhatsApp can't receive files directly from the site.",
-      "whatsappCta": "Send request on WhatsApp",
+      "title": "Request received",
+      "body": "Keep this reference for follow-up. No further message is required.",
+      "whatsappCta": "Contact us on WhatsApp",
       "newRequest": "Submit another request"
-    }
+    },
+    "one": "Email or phone is required.",
+    "service": "Service as described",
+    "other": "Other",
+    "privacy": "We use these details to reply to your project enquiry. Your request and optional file are saved privately in Supabase for the Maurigramme team. Avoid sensitive documents. Contact us on WhatsApp to ask for access or deletion. WhatsApp opens separately with a generic greeting only."
   },
   "auth": {
     "signInTitle": "Sign in",

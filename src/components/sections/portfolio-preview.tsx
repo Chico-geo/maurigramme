@@ -27,15 +27,15 @@ export function PortfolioPreview({
         body={sections[locale].portfolio.body}
       />
 
-      <Reveal delay={0.1} className="mt-10 flex flex-wrap gap-2">
+      {portfolioItems.length > 0 && <Reveal delay={0.1} className="mt-10 flex flex-wrap gap-2">
         {portfolioCategories.map((category) => (
           <Badge key={category} variant="neutral">
             {portfolioCategoryLabels[locale][category]}
           </Badge>
         ))}
-      </Reveal>
+      </Reveal>}
 
-      <div className="mt-12">
+      <div className="mt-7">
         <PortfolioGrid
           items={portfolioItems}
           locale={locale}
@@ -43,7 +43,7 @@ export function PortfolioPreview({
             title: portfolioEmptyState[locale].title,
             body: portfolioEmptyState[locale].body,
             cta: portfolioEmptyState[locale].cta,
-            href: `/${locale}/contact`,
+            href: `/${locale}/request`,
             label: sections[locale].placeholderBadge,
           }}
         />

@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
  */
 const button = cva(
   [
-    "inline-flex items-center justify-center gap-2 whitespace-nowrap",
+    "inline-flex items-center justify-center gap-2 max-w-full whitespace-normal text-center [overflow-wrap:anywhere]",
     "font-medium cursor-pointer select-none",
     "transition-[background-color,color,border-color,transform,box-shadow]",
     "duration-(--duration-fast) ease-(--ease-out-soft)",
@@ -45,9 +45,9 @@ const button = cva(
       size: {
         // `sm` is a dense *desktop* size. On a coarse pointer it grows to the
         // 44px touch minimum rather than staying a 36px target.
-        sm: "h-9 px-3 text-sm pointer-coarse:h-11",
-        md: "h-11 px-5 text-base",
-        lg: "h-13 px-7 text-lg",
+        sm: "min-h-9 py-2 px-3 text-sm pointer-coarse:h-11",
+        md: "min-h-11 py-2 px-5 text-base",
+        lg: "min-h-13 py-2 px-7 text-lg",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

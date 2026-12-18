@@ -18,10 +18,7 @@ import { TrustIndicators } from "@/components/sections/trust-indicators";
 import { ServicesOverview } from "@/components/sections/services-overview";
 import { PortfolioPreview } from "@/components/sections/portfolio-preview";
 import { WebDevelopment } from "@/components/sections/web-development";
-import { SoftwareHub } from "@/components/sections/software-hub";
 import { Process } from "@/components/sections/process";
-import { WhyMaurigramme } from "@/components/sections/why-maurigramme";
-import { Testimonials } from "@/components/sections/testimonials";
 import { About } from "@/components/sections/about";
 import { FaqSection } from "@/components/sections/faq-section";
 import { FinalCta } from "@/components/sections/final-cta";
@@ -59,13 +56,10 @@ export default async function HomePage() {
       <main id="main">
         <Hero locale={locale} />
         <TrustIndicators locale={locale} />
-        <ServicesOverview locale={locale} dict={dict} />
         <PortfolioPreview locale={locale} dict={dict} />
+        <ServicesOverview locale={locale} dict={dict} />
         <WebDevelopment locale={locale} dict={dict} />
-        <SoftwareHub locale={locale} dict={dict} />
         <Process locale={locale} label={sections[locale].process.label} />
-        <WhyMaurigramme locale={locale} />
-        <Testimonials locale={locale} />
         <About locale={locale} />
         <FaqSection locale={locale} label={dict.nav.faq} />
         <FinalCta locale={locale} />

@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { lang } from "next/root-params";
 import { notFound } from "next/navigation";
@@ -31,6 +32,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
+  await connection();
   const locale = await lang();
 
   // An unknown locale reaching the layout means the proxy matcher let a bad
