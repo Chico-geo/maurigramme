@@ -62,31 +62,75 @@ export function PortfolioGrid({
         "Start a project",
       ],
     }[locale];
+    const cheikhUrl = "https://cheikh-gaoussou-portfolio.vercel.app/?lang=" + locale;
+    const cheikhSummary = {
+      en: "Cheikh’s electromechanical engineering portfolio brings together mining projects, field photography and ten Dassault Systèmes certifications in English, French and Arabic.",
+      fr: "Le portfolio de Cheikh réunit ses projets en électromécanique, ses photos de terrain et dix certifications Dassault Systèmes en français, en anglais et en arabe.",
+      ar: "يعرض موقع الشيخ مشاريعه في الهندسة الكهروميكانيكية وصوره الميدانية وعشر شهادات من داسو سيستام بالعربية والفرنسية والإنجليزية.",
+    }[locale];
     return (
-      <article className="grid items-center gap-7 rounded-lg border border-border-strong bg-surface-base p-5 sm:p-9 lg:grid-cols-[1fr_1.4fr]">
-        <ProjectReel locale={locale} />
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-accent-premium">{type}</p>
-          <h3 className="mt-3 text-2xl font-semibold" dir="auto">
-            Mariem Ahmed El Mamy
-          </h3>
-          <p className="my-5 max-w-xl text-base text-text-muted">{summary}</p>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild>
-              <a
-                href="https://mariem-el-mamy-portfolio.vercel.app/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {visit} ↗
-              </a>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href={`/${locale}/request`}>{start}</Link>
-            </Button>
+      <div className="grid gap-7">
+        <article className="grid items-center gap-7 rounded-lg border border-border-strong bg-surface-base p-5 sm:p-9 lg:grid-cols-[1fr_1.4fr]">
+          <a
+            href={cheikhUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={visit + " · Cheikh Gaoussou"}
+            className="relative flex aspect-[16/10] items-center overflow-hidden rounded-lg bg-[#101921] p-5 text-white"
+            dir="ltr"
+            style={{ backgroundImage: "url(https://cheikh-gaoussou-portfolio.vercel.app/assets/portrait.png), radial-gradient(circle at 75% 45%, #456470, #101921 65%)", backgroundPosition: "right bottom", backgroundSize: "auto 94%, cover", backgroundRepeat: "no-repeat" }}
+          >
+            <span className="font-bold uppercase leading-tight tracking-tight">
+              Cheikh<br />Gaoussou<span className="text-[#88efff]">.</span>
+            </span>
+          </a>
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-accent-premium">{type}</p>
+            <h3 className="mt-3 text-2xl font-semibold" dir="auto">
+              {locale === "ar" ? "الشيخ أمادو گاوسو" : "Cheikh Amadou Gaoussou"}
+            </h3>
+            <p className="my-5 max-w-xl text-base text-text-muted">{cheikhSummary}</p>
+            <div className="flex flex-wrap gap-3">
+              <Button asChild>
+                <a
+                  href={cheikhUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {visit} ↗
+                </a>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href={`/${locale}/request`}>{start}</Link>
+              </Button>
+            </div>
           </div>
-        </div>
-      </article>
+        </article>
+        <article className="grid items-center gap-7 rounded-lg border border-border-strong bg-surface-base p-5 sm:p-9 lg:grid-cols-[1fr_1.4fr]">
+          <ProjectReel locale={locale} />
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-accent-premium">{type}</p>
+            <h3 className="mt-3 text-2xl font-semibold" dir="auto">
+              Mariem Ahmed El Mamy
+            </h3>
+            <p className="my-5 max-w-xl text-base text-text-muted">{summary}</p>
+            <div className="flex flex-wrap gap-3">
+              <Button asChild>
+                <a
+                  href="https://mariem-el-mamy-portfolio.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {visit} ↗
+                </a>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href={`/${locale}/request`}>{start}</Link>
+              </Button>
+            </div>
+          </div>
+        </article>
+      </div>
     );
   }
   if (!items.length) return <p>{emptyState.title}</p>;
