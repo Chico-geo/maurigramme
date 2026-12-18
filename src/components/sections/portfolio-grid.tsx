@@ -1,3 +1,4 @@
+import { ProjectReel } from "./project-reel";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import {
@@ -63,13 +64,7 @@ export function PortfolioGrid({
     }[locale];
     return (
       <article className="grid items-center gap-7 rounded-lg border border-border-strong bg-surface-base p-5 sm:p-9 lg:grid-cols-[1fr_1.4fr]">
-        <div
-          aria-hidden="true"
-          className="grid min-h-44 place-items-center rounded-lg bg-[radial-gradient(ellipse_at_bottom_left,#125344,#0c1412_75%)] py-10 text-6xl font-bold tracking-tight text-accent-premium"
-          dir="ltr"
-        >
-          MEM
-        </div>
+        <ProjectReel locale={locale} />
         <div className="min-w-0">
           <p className="text-sm font-medium text-accent-premium">{type}</p>
           <h3 className="mt-3 text-2xl font-semibold" dir="auto">
