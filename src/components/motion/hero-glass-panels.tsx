@@ -97,15 +97,11 @@ export function HeroGlassPanels({
           );
         });
 
-        // 3 — Scroll exit. The cascade spreads and recedes as the hero
-        // leaves, so the section hands off rather than simply scrolling away.
-        gsap.to(panels, {
-          z: -260,
-          y: -70,
-          x: 130 * sign,
-          rotationX: 16,
-          autoAlpha: 0.15,
-          stagger: 0.06,
+        // 3 — Scroll the whole stack in depth. Scrubbing a panel's opacity
+        // can restore its hidden entrance state when the user scrolls back.
+        gsap.to(stageEl, {
+          z: -180,
+          x: 40 * sign,
           ease: "none",
           scrollTrigger: {
             trigger: rootEl,
