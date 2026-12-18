@@ -48,8 +48,8 @@ export function ProjectReel({ locale }: { locale: Locale }) {
         ref={ref}
         className="h-full w-full object-cover"
         muted loop playsInline preload="none"
-        poster="/showreel/mariem.jpg"
-        src="/showreel/mariem.mp4"
+        poster="/showreel/mariem.jpg?v=2"
+        src="/showreel/mariem.mp4?v=2"
         aria-hidden="true"
         onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
