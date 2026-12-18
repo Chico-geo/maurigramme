@@ -4,7 +4,7 @@ import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
 
-export function ProjectReel({ locale }: { locale: Locale }) {
+export function ProjectReel({ locale, project = "mariem" }: { locale: Locale; project?: "mariem" | "cheikh" }) {
   const ref = useRef<HTMLVideoElement>(null);
   const manual = useRef<boolean | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -48,8 +48,8 @@ export function ProjectReel({ locale }: { locale: Locale }) {
         ref={ref}
         className="h-full w-full object-cover"
         muted loop playsInline preload="none"
-        poster="/showreel/mariem.jpg?v=2"
-        src="/showreel/mariem.mp4?v=2"
+        poster={`/showreel/${project}.jpg?v=2`}
+        src={`/showreel/${project}.mp4?v=2`}
         aria-hidden="true"
         onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
